@@ -12,7 +12,7 @@ dependencies = [
 # Classic baselines and metrics (small, used in CI)
 ml = ["scikit-learn==1.9.1"]
 # Model training and inference. Install torch from the CPU index first: make install-train
-train = ["transformers==5.26.0", "peft==0.22.0", "safetensors"]
+train = ["torch==2.15.0", "transformers==5.26.0", "peft==0.22.0", "safetensors"]
 serve = ["fastapi==0.165.1", "uvicorn==0.55.0"]
 dev = ["pytest==8.2.2", "ruff==0.5.5", "httpx==0.29.0"]
 
