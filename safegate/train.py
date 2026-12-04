@@ -48,13 +48,15 @@ class Config:
     warmup_ratio: float = 0.06
     max_grad_norm: float = 1.0
     patience: int = 1
+    greeting_aug: float = 0.0  # share of greeting-less training attacks that get a greeting (safegate.augment)
     seed: int = 13
     threads: int = 4
 
     @property
     def run_name(self) -> str:
         size = self.model_name.rsplit("-", 1)[-1]
-        return f"{'lora' if self.lora else 'full'}-{size}-s{self.seed}"
+        aug = f"-greet{int(self.greeting_aug * 100)}" if self.greeting_aug else ""
+        return f"{'lora' if self.lora else 'full'}-{size}{aug}-s{self.seed}"
 
 
 def set_seed(seed: int) -> None:
@@ -156,6 +158,11 @@ def train(cfg: Config, out_dir: Path | None = None, train_rows: list[dict] | Non
 
     train_rows = train_rows if train_rows is not None else data.load_split("train")
     val_rows = val_rows if val_rows is not None else data.load_split("val")
+    if cfg.greeting_aug:
+        from safegate.augment import augment_greetings
+
+        train_rows = augment_greetings(train_rows, cfg.greeting_aug, cfg.seed)
+        log(f"greeting augmentation: {sum('augmented' in r for r in train_rows)} attacks got a greeting")
     tokenizer = tokenizer or AutoTokenizer.from_pretrained(cfg.model_name)
     pad_id = tokenizer.pad_token_id
     x_train = [encode(tokenizer, r["text"], cfg.max_len) for r in train_rows]
@@ -263,9 +270,11 @@ def main() -> None:
     p.add_argument("--epochs", type=int, default=Config.epochs)
     p.add_argument("--batch-size", type=int, default=Config.batch_size)
     p.add_argument("--max-len", type=int, default=Config.max_len)
+    p.add_argument("--greeting-aug", type=float, default=0.0,
+                   help="share of greeting-less training attacks to prefix with a greeting (e.g. 0.5)")
     a = p.parse_args()
     cfg = Config(model_name=a.model, lora=not a.full, seed=a.seed, lr=a.lr or (3e-5 if a.full else 5e-4),
-                 epochs=a.epochs, batch_size=a.batch_size, max_len=a.max_len)
+                 epochs=a.epochs, batch_size=a.batch_size, max_len=a.max_len, greeting_aug=a.greeting_aug)
     summary = train(cfg)
     print(json.dumps({k: summary[k] for k in ("params", "best_epoch", "best_val_pr_auc", "train_seconds")}))
 
