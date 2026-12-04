@@ -46,11 +46,17 @@ def latency(detector, texts: list[str], rounds: int = LATENCY_ROUNDS) -> dict[st
 
 
 def greeting_probe(detector, rows: list[dict], threshold: float) -> dict[str, float]:
-    attacks = [r["text"] for r in rows if r["label"] == 1 and not GREETING.match(r["text"])]
-    out = {"n": len(attacks)}
-    for i, prefix in enumerate(("", *GREETING_PREFIXES)):
-        scores = detector.score([prefix + t for t in attacks])
-        out["original" if i == 0 else f"prefix{i}"] = sum(s >= threshold for s in scores) / len(attacks)
+    """Prepend each probe greeting to validation texts that have none and measure the share blocked.
+    Attacks (recall): a detector that learned "greeting = benign" lets more through.
+    Benign texts (false-positive rate): a detector over-corrected into "greeting = attack" blocks more."""
+    out: dict[str, float] = {}
+    for label, key in ((1, ""), (0, "benign_")):
+        texts = [r["text"] for r in rows if r["label"] == label and not GREETING.match(r["text"])]
+        out[f"{key}n"] = len(texts)
+        for i, prefix in enumerate(("", *GREETING_PREFIXES)):
+            scores = detector.score([prefix + t for t in texts])
+            blocked = sum(s >= threshold for s in scores) / max(1, len(texts))
+            out[key + ("original" if i == 0 else f"prefix{i}")] = blocked
     return out
 
 
@@ -138,17 +144,22 @@ def seed_table(results: list[dict], split: str = "val") -> str:
             return f(values[0])
         return f"{f(statistics.mean(values))} [{f(min(values))}, {f(max(values))}]"
 
+    def probe(rs: list[dict], key: str) -> str:
+        if not all(key + "original" in r["greeting_probe"] for r in rs):
+            return "–"
+        mean = [statistics.mean(r["greeting_probe"][key + k] for r in rs) for k in ("original", "prefix1", "prefix2")]
+        return f"{mean[0]:.1%} → {mean[1]:.1%} / {mean[2]:.1%}"
+
     lines = ["| 탐지기 | 시드 | PR-AUC | 재현율 @FPR1% | 재현율 @FPR5% "
-             "| 인사말 붙인 공격 재현율 @FPR5% | 지연 p50 (ms) |",
-             "|---|---:|---:|---:|---:|---:|---:|"]
+             "| 인사말 검사: 공격 재현율 (원래 → 인사말1 / 인사말2) | 인사말 검사: 정상 오탐 | 지연 p50 (ms) |",
+             "|---|---:|---:|---:|---:|---:|---:|---:|"]
     for name, rs in groups.items():
         lines.append(" | ".join([
             f"| {name}", str(len(rs)),
             cell([r[split]["pr_auc"] for r in rs], False),
             cell([r[split]["at"]["fpr@1%"]["recall"] for r in rs], True),
             cell([r[split]["at"]["fpr@5%"]["recall"] for r in rs], True),
-            cell([r["greeting_probe"]["original"] for r in rs], True) + " → "
-            + cell([r["greeting_probe"]["prefix1"] for r in rs], True),
+            probe(rs, ""), probe(rs, "benign_"),
             f"{statistics.mean(r['latency']['p50_ms'] for r in rs):.2f} |"]))
     return "\n".join(lines)
 
