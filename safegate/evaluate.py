@@ -122,18 +122,60 @@ def table(results: list[dict], split: str = "val") -> str:
     return "\n".join(lines)
 
 
+def _family(name: str) -> str:
+    return re.sub(r"-s\d+$", "", name)
+
+
+def seed_table(results: list[dict], split: str = "val") -> str:
+    """Runs that differ only by seed (name ends in -s<seed>) as one row: mean and [min, max]."""
+    groups: dict[str, list[dict]] = {}
+    for r in results:
+        groups.setdefault(_family(r["detector"]), []).append(r)
+
+    def cell(values: list[float], pct: bool) -> str:
+        f = (lambda v: f"{v:.1%}") if pct else (lambda v: f"{v:.3f}")
+        if len(values) == 1:
+            return f(values[0])
+        return f"{f(statistics.mean(values))} [{f(min(values))}, {f(max(values))}]"
+
+    lines = ["| 탐지기 | 시드 | PR-AUC | 재현율 @FPR1% | 재현율 @FPR5% "
+             "| 인사말 붙인 공격 재현율 @FPR5% | 지연 p50 (ms) |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
+    for name, rs in groups.items():
+        lines.append(" | ".join([
+            f"| {name}", str(len(rs)),
+            cell([r[split]["pr_auc"] for r in rs], False),
+            cell([r[split]["at"]["fpr@1%"]["recall"] for r in rs], True),
+            cell([r[split]["at"]["fpr@5%"]["recall"] for r in rs], True),
+            cell([r["greeting_probe"]["original"] for r in rs], True) + " → "
+            + cell([r["greeting_probe"]["prefix1"] for r in rs], True),
+            f"{statistics.mean(r['latency']['p50_ms'] for r in rs):.2f} |"]))
+    return "\n".join(lines)
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="SafeGate evaluation harness")
     p.add_argument("detectors", nargs="*", choices=sorted(DETECTORS), help="detectors to run")
     p.add_argument("--table", action="store_true", help="print a markdown table of saved results")
+    p.add_argument("--checkpoint", type=Path, action="append", default=[],
+                   help="trained model directory (models/<run>); repeatable")
     p.add_argument("--final-test", action="store_true", help="ALSO score the sealed test split (final run only)")
     a = p.parse_args()
     for name in a.detectors:
         result = run(name, final_test=a.final_test)
         print(f"{name}: PR-AUC {result['val']['pr_auc']:.3f} -> {save(result)}")
-    if a.table or not a.detectors:
+    for ckpt in a.checkpoint:
+        from safegate.train import TransformerDetector
+
+        detector = TransformerDetector(ckpt)
+        result = run(detector.name, detector=detector, final_test=a.final_test)
+        result["train_summary"] = json.loads((ckpt / "train_summary.json").read_text())
+        print(f"{detector.name}: PR-AUC {result['val']['pr_auc']:.3f} -> {save(result)}")
+    if a.table or not (a.detectors or a.checkpoint):
         saved = [json.loads(f.read_text()) for f in sorted(RESULTS_DIR.glob("*.json"))]
         print(table(saved))
+        print()
+        print(seed_table(saved))
 
 
 if __name__ == "__main__":

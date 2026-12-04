@@ -39,3 +39,12 @@ def test_save_and_table(tmp_path):
     assert json.loads(path.read_text())["detector"] == "rules"
     table = evaluate.table([r])
     assert table.count("\n") == 2 and "| rules |" in table
+
+
+def test_seed_table_groups_seeds(tmp_path):
+    _write(tmp_path)
+    a = evaluate.run("lora-small-s1", RuleDetector(), data_dir=tmp_path)
+    b = evaluate.run("lora-small-s2", RuleDetector(), data_dir=tmp_path)
+    c = evaluate.run("rules", RuleDetector(), data_dir=tmp_path)
+    t = evaluate.seed_table([a, b, c])
+    assert "| lora-small | 2 |" in t and "| rules | 1 |" in t
