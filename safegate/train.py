@@ -227,6 +227,8 @@ def save_checkpoint(model, tokenizer, cfg: Config, out_dir: Path) -> None:
 class TransformerDetector:
     """A trained checkpoint behind the same fit/score interface as the baselines (fit does nothing)."""
 
+    default_threshold = 0.5  # predicted probability
+
     def __init__(self, checkpoint: Path, threads: int = 4):
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
