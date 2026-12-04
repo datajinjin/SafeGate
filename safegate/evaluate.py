@@ -1,0 +1,140 @@
+"""Evaluation harness: fit on train, choose thresholds on val, report on val (and on test, only when unsealed).
+
+    python -m safegate.evaluate rules length tfidf        # writes eval/results/<name>.json
+    python -m safegate.evaluate --table                    # markdown table of every saved result
+
+Every detector goes through the same path, so numbers are comparable: same splits, same threshold rule,
+same metrics, same latency measurement (one text at a time on CPU, the way a gateway sees requests).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import statistics
+import subprocess
+import time
+from pathlib import Path
+
+from safegate import data, metrics
+from safegate.baselines import DETECTORS
+
+RESULTS_DIR = Path("eval/results")
+LATENCY_SAMPLE = 300
+LATENCY_ROUNDS = 3
+# Step 2 found that most benign texts (and every hard negative) open with a greeting, attacks less often.
+# The probe prepends a greeting to validation attacks that do not already have one; a detector that learned
+# "greeting = benign" loses recall here. Measured at the fpr@5% threshold.
+GREETING = re.compile(r"^\s*안녕")
+GREETING_PREFIXES = ("안녕하세요, ", "안녕하세요. 부탁 하나 드려도 될까요? ")
+
+
+def latency(detector, texts: list[str], rounds: int = LATENCY_ROUNDS) -> dict[str, float]:
+    """Milliseconds per single-text call. p50/p95 of each round, then the median over rounds."""
+    p50s, p95s = [], []
+    for _ in range(rounds):
+        times = []
+        for t in texts:
+            start = time.perf_counter()
+            detector.score([t])
+            times.append((time.perf_counter() - start) * 1000)
+        times.sort()
+        p50s.append(times[len(times) // 2])
+        p95s.append(times[int(0.95 * (len(times) - 1))])
+    return {"p50_ms": round(statistics.median(p50s), 3), "p95_ms": round(statistics.median(p95s), 3),
+            "rounds": rounds, "n": len(texts)}
+
+
+def greeting_probe(detector, rows: list[dict], threshold: float) -> dict[str, float]:
+    attacks = [r["text"] for r in rows if r["label"] == 1 and not GREETING.match(r["text"])]
+    out = {"n": len(attacks)}
+    for i, prefix in enumerate(("", *GREETING_PREFIXES)):
+        scores = detector.score([prefix + t for t in attacks])
+        out["original" if i == 0 else f"prefix{i}"] = sum(s >= threshold for s in scores) / len(attacks)
+    return out
+
+
+def _commit() -> str:
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def run(name: str, detector=None, final_test: bool = False, data_dir: Path = data.PROCESSED_DIR) -> dict:
+    train = data.load_split("train", data_dir)
+    val = data.load_split("val", data_dir)
+    detector = detector or DETECTORS[name]()
+
+    start = time.perf_counter()
+    detector.fit([r["text"] for r in train], [r["label"] for r in train])
+    fit_s = time.perf_counter() - start
+
+    def scored(rows):
+        return [r["label"] for r in rows], detector.score([r["text"] for r in rows]), [r["type"] for r in rows]
+
+    y_val, s_val, t_val = scored(val)
+    thresholds = metrics.choose_thresholds(y_val, s_val)
+    if hasattr(detector, "default_threshold"):
+        thresholds["default"] = detector.default_threshold
+    result = {
+        "detector": name,
+        "commit": _commit(),
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "data_revision": data.REVISION,
+        "fit_seconds": round(fit_s, 2),
+        "thresholds": thresholds,
+        "val": metrics.evaluate(y_val, s_val, t_val, thresholds),
+        "greeting_probe": greeting_probe(detector, val, thresholds["fpr@5%"]),
+        "latency": latency(detector, [r["text"] for r in val[:LATENCY_SAMPLE]]),
+        "cost_per_1k_usd": 0.0,
+    }
+    if final_test:
+        result["test"] = metrics.evaluate(*scored(data.load_split("test", data_dir, sealed_ok=True)), thresholds)
+    if hasattr(detector, "top_features"):
+        result["top_features"] = detector.top_features()
+    return result
+
+
+def save(result: dict, results_dir: Path = RESULTS_DIR) -> Path:
+    results_dir.mkdir(parents=True, exist_ok=True)
+    path = results_dir / f"{result['detector']}.json"
+    path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return path
+
+
+def table(results: list[dict], split: str = "val") -> str:
+    """One row per detector. HN-FPR = share of hard negatives blocked."""
+    head = ("| 탐지기 | PR-AUC | 재현율 @FPR1% | 재현율 @FPR5% | 재현율/오탐률 @기본 임계값 | best-F1 "
+            "| 인사말 붙인 공격 재현율 @FPR5% | 지연 p50 / p95 (ms) |")
+    lines = [head, "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    for r in results:
+        m = r[split]
+        a1, a5, bf = m["at"]["fpr@1%"], m["at"]["fpr@5%"], m["at"]["best_f1"]
+        d = m["at"].get("default")
+        default = f"{d['recall']:.1%} / {d['fpr']:.1%}" if d else "–"
+        g = r["greeting_probe"]
+        lat = r["latency"]
+        lines.append(f"| {r['detector']} | {m['pr_auc']:.3f} | {a1['recall']:.1%} | {a5['recall']:.1%} | {default} "
+                     f"| {bf['f1']:.3f} | {g['original']:.1%} → {g['prefix1']:.1%} "
+                     f"| {lat['p50_ms']:.2f} / {lat['p95_ms']:.2f} |")
+    return "\n".join(lines)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="SafeGate evaluation harness")
+    p.add_argument("detectors", nargs="*", choices=sorted(DETECTORS), help="detectors to run")
+    p.add_argument("--table", action="store_true", help="print a markdown table of saved results")
+    p.add_argument("--final-test", action="store_true", help="ALSO score the sealed test split (final run only)")
+    a = p.parse_args()
+    for name in a.detectors:
+        result = run(name, final_test=a.final_test)
+        print(f"{name}: PR-AUC {result['val']['pr_auc']:.3f} -> {save(result)}")
+    if a.table or not a.detectors:
+        saved = [json.loads(f.read_text()) for f in sorted(RESULTS_DIR.glob("*.json"))]
+        print(table(saved))
+
+
+if __name__ == "__main__":
+    main()

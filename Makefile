@@ -1,4 +1,4 @@
-.PHONY: install install-train data lint test
+.PHONY: install install-train data eval lint test
 
 install:
 	pip install -e ".[ml,dev]"
@@ -11,6 +11,9 @@ install-train: install
 # Download the dataset (pinned revision, checksum-verified), split it, write reports/data_quality.json
 data:
 	python -m safegate.data prepare
+
+eval:
+	python -m safegate.evaluate rules length tfidf --table
 
 lint:
 	ruff check .
