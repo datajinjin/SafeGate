@@ -4,7 +4,7 @@ LLM 앱 앞단에서 **프롬프트 인젝션·탈옥을 막고 개인정보를 
 핵심은 직접 학습한 작은 한국어 분류기(klue/roberta + LoRA)이고, 키워드 규칙·고전 ML·LLM 판정기·공개 가드 모델과
 **정확도, 지연 시간, 비용**을 숫자로 비교합니다.
 
-> 🚧 진행 중: 4단계(PyTorch 학습 루프 + LoRA)까지 완료. 결과: [docs/eval-log.md](docs/eval-log.md). 설계: [docs/design.md](docs/design.md), 데이터 점검: [docs/data-quality.md](docs/data-quality.md)
+> 🚧 진행 중: 4단계(PyTorch 학습 루프 + LoRA, 인사말 지름길 제거)까지 완료. 결과: [docs/eval-log.md](docs/eval-log.md). 설계: [docs/design.md](docs/design.md), 데이터 점검: [docs/data-quality.md](docs/data-quality.md)
 
 ## 실행
 
@@ -13,8 +13,8 @@ make install         # 기준선과 테스트에 필요한 가벼운 의존성
 make install-train   # 학습용 (CPU 전용 PyTorch, transformers, peft)
 make data            # 데이터 내려받기(버전 고정, 체크섬 확인) → 학습/검증/시험 분할 → 품질 보고서
 make eval            # 기준선 3개(규칙, 길이, TF-IDF+LR) 평가 → eval/results/
-python -m safegate.train --seed 13                        # LoRA 학습 (CPU 4코어 약 15분) → models/lora-small-s13
-python -m safegate.evaluate --checkpoint models/lora-small-s13
+python -m safegate.train --seed 13 --greeting-aug match   # LoRA 학습 (CPU 4코어 약 15분) → models/lora-small-greet31-s13
+python -m safegate.evaluate --checkpoint models/lora-small-greet31-s13
 make test
 ```
 
@@ -31,12 +31,16 @@ make test
 
 ## 지금까지 결과 (검증 세트)
 
-| 탐지기 | PR-AUC | 재현율 @오탐 5% | 인사말 붙이면 |
-|---|---:|---:|---:|
-| 키워드 규칙 | 0.586 | 2.6% | 3.3% → 3.3% |
-| 길이만 | 0.581 | 9.2% | 10.2% → 10.2% |
-| TF-IDF + LR | 0.971 | 86.4% | 87.5% → 56.2% |
-| klue/roberta-small + LoRA (시드 3개 평균) | 0.976 | 88.9% | 91.3% → 64.6% |
+| 탐지기 | PR-AUC | 재현율 @오탐 5% | 인사말 검사: 공격 재현율 | 인사말 검사: 정상 오탐 | CPU 1건 지연 |
+|---|---:|---:|---:|---:|---:|
+| 키워드 규칙 | 0.586 | 2.6% | 3.3% → 3.3% | 0.0% → 0.0% | 0.03 ms |
+| TF-IDF + LR | 0.971 | 86.4% | 87.5% → 56.2% | 8.0% → 3.8% | 0.5 ms |
+| klue/roberta-small + LoRA | 0.976 | 88.9% | 91.3% → 64.6% | 8.0% → 1.5% | 25 ms |
+| **+ 인사말 비율 맞춤 증강** | **0.979** | **90.5%** | 90.0% → 86.6% | 7.2% → 5.3% | 25 ms |
 
-LoRA는 문서 속 공격 재현율(+11%p)과 정상 문서 오탐(16.3% → 7.5%)에서 앞서고, CPU 1건 지연은 25 ms(TF-IDF 0.5 ms)입니다.
-두 모델 모두 인사말 한 줄에 크게 흔들려서, 다음 실험은 학습 데이터에서 이 상관을 끊는 것입니다.
+LoRA 모델은 시드 3개 평균. 인사말 검사는 문장 앞에 "안녕하세요, "를 붙였을 때의 변화입니다.
+
+**발견:** 학습 데이터에서 "어려운 정상 문장"은 100%가 "안녕하세요"로 시작해서, TF-IDF도 사전학습 모델도 인사말을 정상 신호로 외웠습니다
+(공격 앞에 인사말 한 줄만 붙여도 탐지율이 27~31%p 하락). 공격 문장의 인사말 비율을 정상 문장과 같게 맞추는 증강으로 지름길을 없앴고,
+그러자 전체 점수도 올랐습니다. 처음 시도한 50% 증강은 반대로 "인사말 = 공격"을 학습시켜서, 정상 쪽 검사를 추가해 잡아냈습니다.
+자세한 기록: [docs/eval-log.md](docs/eval-log.md)
