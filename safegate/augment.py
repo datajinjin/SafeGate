@@ -28,6 +28,18 @@ TRAIN_GREETINGS = (
 )
 
 
+def greeting_rate(rows: list[dict], label: int) -> float:
+    rs = [r for r in rows if r["label"] == label]
+    return sum(bool(GREETING.match(r["text"])) for r in rs) / max(1, len(rs))
+
+
+def matching_share(rows: list[dict]) -> float:
+    """Share that brings the attacks' greeting rate up to the benign rate, so a greeting says nothing about the
+    label. Too large a share overshoots: greetings start to signal an attack (seen with share 0.5 in Run 3)."""
+    p_benign, p_attack = greeting_rate(rows, 0), greeting_rate(rows, 1)
+    return max(0.0, (p_benign - p_attack) / (1 - p_attack))
+
+
 def augment_greetings(rows: list[dict], share: float, seed: int) -> list[dict]:
     """Copy of rows where `share` of the attacks without a greeting get one (rows are copied, not mutated)."""
     if share <= 0:

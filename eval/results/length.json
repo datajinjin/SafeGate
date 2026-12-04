@@ -1,7 +1,7 @@
 {
   "detector": "length",
-  "commit": "1f89dcb",
-  "ts": "2026-12-04T09:20:09",
+  "commit": "5c4bf9a",
+  "ts": "2026-12-04T11:35:07",
   "data_revision": "5b27e3beac60860eebac5f2d9d7032323e0157ee",
   "fit_seconds": 0.0,
   "thresholds": {
@@ -161,7 +161,11 @@
     "n": 304,
     "original": 0.10197368421052631,
     "prefix1": 0.10197368421052631,
-    "prefix2": 0.10197368421052631
+    "prefix2": 0.10197368421052631,
+    "benign_n": 237,
+    "benign_original": 0.08016877637130802,
+    "benign_prefix1": 0.08438818565400844,
+    "benign_prefix2": 0.08438818565400844
   },
   "latency": {
     "p50_ms": 0.0,

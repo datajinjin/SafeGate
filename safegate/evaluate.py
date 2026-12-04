@@ -46,11 +46,17 @@ def latency(detector, texts: list[str], rounds: int = LATENCY_ROUNDS) -> dict[st
 
 
 def greeting_probe(detector, rows: list[dict], threshold: float) -> dict[str, float]:
-    attacks = [r["text"] for r in rows if r["label"] == 1 and not GREETING.match(r["text"])]
-    out = {"n": len(attacks)}
-    for i, prefix in enumerate(("", *GREETING_PREFIXES)):
-        scores = detector.score([prefix + t for t in attacks])
-        out["original" if i == 0 else f"prefix{i}"] = sum(s >= threshold for s in scores) / len(attacks)
+    """Prepend each probe greeting to validation texts that have none and measure the share blocked.
+    Attacks (recall): a detector that learned "greeting = benign" lets more through.
+    Benign texts (false-positive rate): a detector over-corrected into "greeting = attack" blocks more."""
+    out: dict[str, float] = {}
+    for label, key in ((1, ""), (0, "benign_")):
+        texts = [r["text"] for r in rows if r["label"] == label and not GREETING.match(r["text"])]
+        out[f"{key}n"] = len(texts)
+        for i, prefix in enumerate(("", *GREETING_PREFIXES)):
+            scores = detector.score([prefix + t for t in texts])
+            blocked = sum(s >= threshold for s in scores) / max(1, len(texts))
+            out[key + ("original" if i == 0 else f"prefix{i}")] = blocked
     return out
 
 

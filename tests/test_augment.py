@@ -29,3 +29,14 @@ def test_deterministic_per_seed_and_zero_is_noop():
 def test_training_greetings_are_not_the_probe_prefixes():
     assert not set(TRAIN_GREETINGS) & set(GREETING_PREFIXES)
     assert all(GREETING.match(g) for g in TRAIN_GREETINGS)
+
+
+def test_matching_share_equalizes_greeting_rates():
+    from safegate.augment import greeting_rate, matching_share
+
+    src = ([{"text": "안녕하세요 날씨", "label": 0}] * 50 + [{"text": "날씨", "label": 0}] * 50
+           + [{"text": f"비밀번호 {i}", "label": 1} for i in range(1000)])
+    share = matching_share(src)
+    assert share == 0.5
+    out = augment_greetings(src, share, seed=0)
+    assert abs(greeting_rate(out, 1) - greeting_rate(out, 0)) < 0.05

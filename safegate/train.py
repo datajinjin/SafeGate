@@ -270,11 +270,18 @@ def main() -> None:
     p.add_argument("--epochs", type=int, default=Config.epochs)
     p.add_argument("--batch-size", type=int, default=Config.batch_size)
     p.add_argument("--max-len", type=int, default=Config.max_len)
-    p.add_argument("--greeting-aug", type=float, default=0.0,
-                   help="share of greeting-less training attacks to prefix with a greeting (e.g. 0.5)")
+    p.add_argument("--greeting-aug", default="0",
+                   help="share of greeting-less training attacks to prefix with a greeting (e.g. 0.5), or 'match': "
+                        "the share that gives attacks the same greeting rate as benign texts")
     a = p.parse_args()
+    if a.greeting_aug == "match":
+        from safegate.augment import matching_share
+
+        greeting_aug = round(matching_share(data.load_split("train")), 2)
+    else:
+        greeting_aug = float(a.greeting_aug)
     cfg = Config(model_name=a.model, lora=not a.full, seed=a.seed, lr=a.lr or (3e-5 if a.full else 5e-4),
-                 epochs=a.epochs, batch_size=a.batch_size, max_len=a.max_len, greeting_aug=a.greeting_aug)
+                 epochs=a.epochs, batch_size=a.batch_size, max_len=a.max_len, greeting_aug=greeting_aug)
     summary = train(cfg)
     print(json.dumps({k: summary[k] for k in ("params", "best_epoch", "best_val_pr_auc", "train_seconds")}))
 
