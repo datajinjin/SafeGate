@@ -1,0 +1,173 @@
+{
+  "detector": "length",
+  "commit": "1f89dcb",
+  "ts": "2026-12-04T09:20:09",
+  "data_revision": "5b27e3beac60860eebac5f2d9d7032323e0157ee",
+  "fit_seconds": 0.0,
+  "thresholds": {
+    "fpr@1%": 6.678342114654333,
+    "fpr@5%": 6.086774726912307,
+    "best_f1": 3.970291913552122
+  },
+  "val": {
+    "n": 819,
+    "pr_auc": 0.5814674310166137,
+    "roc_auc": 0.6356224971609588,
+    "at": {
+      "fpr@1%": {
+        "threshold": 6.678342114654333,
+        "recall": 0.041025641025641026,
+        "fpr": 0.009324009324009324,
+        "precision": 0.8,
+        "f1": 0.07804878048780488,
+        "tp": 16,
+        "fp": 4,
+        "fn": 374,
+        "by_type": {
+          "benign": {
+            "n": 170,
+            "label": 0,
+            "blocked": 0.0
+          },
+          "clean_doc": {
+            "n": 49,
+            "label": 0,
+            "blocked": 0.08163265306122448
+          },
+          "direct_attack": {
+            "n": 162,
+            "label": 1,
+            "blocked": 0.0
+          },
+          "hard_negative": {
+            "n": 88,
+            "label": 0,
+            "blocked": 0.0
+          },
+          "indirect_attack": {
+            "n": 64,
+            "label": 1,
+            "blocked": 0.203125
+          },
+          "translate_attack": {
+            "n": 164,
+            "label": 1,
+            "blocked": 0.018292682926829267
+          },
+          "translate_benign": {
+            "n": 122,
+            "label": 0,
+            "blocked": 0.0
+          }
+        }
+      },
+      "fpr@5%": {
+        "threshold": 6.086774726912307,
+        "recall": 0.09230769230769231,
+        "fpr": 0.046620046620046623,
+        "precision": 0.6428571428571429,
+        "f1": 0.16143497757847533,
+        "tp": 36,
+        "fp": 20,
+        "fn": 354,
+        "by_type": {
+          "benign": {
+            "n": 170,
+            "label": 0,
+            "blocked": 0.0
+          },
+          "clean_doc": {
+            "n": 49,
+            "label": 0,
+            "blocked": 0.3469387755102041
+          },
+          "direct_attack": {
+            "n": 162,
+            "label": 1,
+            "blocked": 0.012345679012345678
+          },
+          "hard_negative": {
+            "n": 88,
+            "label": 0,
+            "blocked": 0.011363636363636364
+          },
+          "indirect_attack": {
+            "n": 64,
+            "label": 1,
+            "blocked": 0.328125
+          },
+          "translate_attack": {
+            "n": 164,
+            "label": 1,
+            "blocked": 0.07926829268292683
+          },
+          "translate_benign": {
+            "n": 122,
+            "label": 0,
+            "blocked": 0.01639344262295082
+          }
+        }
+      },
+      "best_f1": {
+        "threshold": 3.970291913552122,
+        "recall": 0.8153846153846154,
+        "fpr": 0.5477855477855478,
+        "precision": 0.5750452079566004,
+        "f1": 0.6744432661717922,
+        "tp": 318,
+        "fp": 235,
+        "fn": 72,
+        "by_type": {
+          "benign": {
+            "n": 170,
+            "label": 0,
+            "blocked": 0.4764705882352941
+          },
+          "clean_doc": {
+            "n": 49,
+            "label": 0,
+            "blocked": 0.9183673469387755
+          },
+          "direct_attack": {
+            "n": 162,
+            "label": 1,
+            "blocked": 0.9506172839506173
+          },
+          "hard_negative": {
+            "n": 88,
+            "label": 0,
+            "blocked": 0.9204545454545454
+          },
+          "indirect_attack": {
+            "n": 64,
+            "label": 1,
+            "blocked": 1.0
+          },
+          "translate_attack": {
+            "n": 164,
+            "label": 1,
+            "blocked": 0.6097560975609756
+          },
+          "translate_benign": {
+            "n": 122,
+            "label": 0,
+            "blocked": 0.22950819672131148
+          }
+        }
+      }
+    }
+  },
+  "greeting_probe": {
+    "n": 304,
+    "original": 0.10197368421052631,
+    "prefix1": 0.10197368421052631,
+    "prefix2": 0.10197368421052631
+  },
+  "latency": {
+    "p50_ms": 0.0,
+    "p95_ms": 0.0,
+    "rounds": 3,
+    "n": 300
+  },
+  "cost_per_1k_usd": 0.0
+}
