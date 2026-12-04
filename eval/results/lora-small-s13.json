@@ -1,7 +1,7 @@
 {
   "detector": "lora-small-s13",
-  "commit": "173caf3",
-  "ts": "2026-12-04T10:39:34",
+  "commit": "53724f0",
+  "ts": "2026-12-04T12:18:19",
   "data_revision": "5b27e3beac60860eebac5f2d9d7032323e0157ee",
   "fit_seconds": 0.0,
   "thresholds": {
@@ -209,11 +209,15 @@
     "n": 304,
     "original": 0.9144736842105263,
     "prefix1": 0.6480263157894737,
-    "prefix2": 0.6348684210526315
+    "prefix2": 0.6348684210526315,
+    "benign_n": 237,
+    "benign_original": 0.08016877637130802,
+    "benign_prefix1": 0.016877637130801686,
+    "benign_prefix2": 0.012658227848101266
   },
   "latency": {
-    "p50_ms": 25.826,
-    "p95_ms": 74.382,
+    "p50_ms": 24.082,
+    "p95_ms": 71.883,
     "rounds": 3,
     "n": 300
   },
