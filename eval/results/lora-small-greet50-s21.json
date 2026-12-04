@@ -1,7 +1,7 @@
 {
   "detector": "lora-small-greet50-s21",
-  "commit": "ed8ef43",
-  "ts": "2026-12-04T11:29:49",
+  "commit": "e95a37b",
+  "ts": "2026-12-04T12:24:16",
   "data_revision": "5b27e3beac60860eebac5f2d9d7032323e0157ee",
   "fit_seconds": 0.0,
   "thresholds": {
@@ -209,11 +209,15 @@
     "n": 304,
     "original": 0.8717105263157895,
     "prefix1": 0.8453947368421053,
-    "prefix2": 0.9407894736842105
+    "prefix2": 0.9407894736842105,
+    "benign_n": 237,
+    "benign_original": 0.06329113924050633,
+    "benign_prefix1": 0.046413502109704644,
+    "benign_prefix2": 0.1729957805907173
   },
   "latency": {
-    "p50_ms": 23.24,
-    "p95_ms": 63.305,
+    "p50_ms": 26.262,
+    "p95_ms": 73.901,
     "rounds": 3,
     "n": 300
   },
