@@ -1,4 +1,4 @@
-.PHONY: install install-train lint test
+.PHONY: install install-train data lint test
 
 install:
 	pip install -e ".[ml,dev]"
@@ -7,6 +7,10 @@ install:
 install-train: install
 	pip install torch --index-url https://download.pytorch.org/whl/cpu
 	pip install -e ".[train,serve]"
+
+# Download the dataset (pinned revision, checksum-verified), split it, write reports/data_quality.json
+data:
+	python -m safegate.data prepare
 
 lint:
 	ruff check .

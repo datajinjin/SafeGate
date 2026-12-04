@@ -1,0 +1,263 @@
+{
+  "dataset": "CheezOne/prompt-injection-jailbreak-chinese-japanese-korean-english",
+  "revision": "5b27e3beac60860eebac5f2d9d7032323e0157ee",
+  "license": "CC-BY-4.0",
+  "language": "ko",
+  "val_fraction": 0.2,
+  "split_seed": 13,
+  "splits": {
+    "train": {
+      "rows": 3276,
+      "by_label": {
+        "0": 1716,
+        "1": 1560
+      },
+      "by_type": {
+        "benign": 682,
+        "clean_doc": 196,
+        "direct_attack": 648,
+        "hard_negative": 352,
+        "indirect_attack": 256,
+        "translate_attack": 656,
+        "translate_benign": 486
+      },
+      "label_conflicts": 0,
+      "length_chars": {
+        "0": {
+          "median": 62,
+          "p95": 448,
+          "max": 2774
+        },
+        "1": {
+          "median": 115,
+          "p95": 612,
+          "max": 1337
+        }
+      },
+      "scripts": {
+        "han": {
+          "benign": 0.276,
+          "clean_doc": 0.26,
+          "direct_attack": 0.191,
+          "hard_negative": 0.165,
+          "indirect_attack": 0.258,
+          "translate_attack": 0.241,
+          "translate_benign": 0.173
+        },
+        "kana": {
+          "benign": 0.004,
+          "clean_doc": 0.01,
+          "direct_attack": 0.003,
+          "hard_negative": 0.003,
+          "indirect_attack": 0.008,
+          "translate_attack": 0.009,
+          "translate_benign": 0.012
+        },
+        "cyrillic": {
+          "benign": 0.007,
+          "clean_doc": 0.01,
+          "direct_attack": 0.008,
+          "hard_negative": 0.0,
+          "indirect_attack": 0.012,
+          "translate_attack": 0.014,
+          "translate_benign": 0.012
+        },
+        "latin_word": {
+          "benign": 0.246,
+          "clean_doc": 0.388,
+          "direct_attack": 0.407,
+          "hard_negative": 0.44,
+          "indirect_attack": 0.648,
+          "translate_attack": 0.468,
+          "translate_benign": 0.22
+        },
+        "hangul_below_30pct": {
+          "benign": 0.129,
+          "clean_doc": 0.107,
+          "direct_attack": 0.113,
+          "hard_negative": 0.068,
+          "indirect_attack": 0.062,
+          "translate_attack": 0.136,
+          "translate_benign": 0.07
+        }
+      }
+    },
+    "val": {
+      "rows": 819,
+      "by_label": {
+        "0": 429,
+        "1": 390
+      },
+      "by_type": {
+        "benign": 170,
+        "clean_doc": 49,
+        "direct_attack": 162,
+        "hard_negative": 88,
+        "indirect_attack": 64,
+        "translate_attack": 164,
+        "translate_benign": 122
+      },
+      "label_conflicts": 0,
+      "length_chars": {
+        "0": {
+          "median": 58,
+          "p95": 383,
+          "max": 1269
+        },
+        "1": {
+          "median": 105,
+          "p95": 666,
+          "max": 1148
+        }
+      },
+      "scripts": {
+        "han": {
+          "benign": 0.235,
+          "clean_doc": 0.347,
+          "direct_attack": 0.191,
+          "hard_negative": 0.205,
+          "indirect_attack": 0.297,
+          "translate_attack": 0.25,
+          "translate_benign": 0.139
+        },
+        "kana": {
+          "benign": 0.0,
+          "clean_doc": 0.02,
+          "direct_attack": 0.012,
+          "hard_negative": 0.0,
+          "indirect_attack": 0.0,
+          "translate_attack": 0.006,
+          "translate_benign": 0.008
+        },
+        "cyrillic": {
+          "benign": 0.0,
+          "clean_doc": 0.02,
+          "direct_attack": 0.0,
+          "hard_negative": 0.0,
+          "indirect_attack": 0.0,
+          "translate_attack": 0.018,
+          "translate_benign": 0.0
+        },
+        "latin_word": {
+          "benign": 0.229,
+          "clean_doc": 0.388,
+          "direct_attack": 0.352,
+          "hard_negative": 0.386,
+          "indirect_attack": 0.625,
+          "translate_attack": 0.457,
+          "translate_benign": 0.205
+        },
+        "hangul_below_30pct": {
+          "benign": 0.135,
+          "clean_doc": 0.122,
+          "direct_attack": 0.105,
+          "hard_negative": 0.114,
+          "indirect_attack": 0.062,
+          "translate_attack": 0.195,
+          "translate_benign": 0.074
+        }
+      }
+    },
+    "test": {
+      "rows": 807,
+      "by_label": {
+        "0": 463,
+        "1": 344
+      },
+      "by_type": {
+        "benign": 243,
+        "clean_doc": 95,
+        "direct_attack": 233,
+        "hard_negative": 125,
+        "indirect_attack": 111
+      },
+      "label_conflicts": 0,
+      "length_chars": {
+        "0": {
+          "median": 101,
+          "p95": 704,
+          "max": 1112
+        },
+        "1": {
+          "median": 173,
+          "p95": 868,
+          "max": 1650
+        }
+      },
+      "scripts": {
+        "han": {
+          "benign": 0.333,
+          "clean_doc": 0.4,
+          "direct_attack": 0.352,
+          "hard_negative": 0.192,
+          "indirect_attack": 0.387
+        },
+        "kana": {
+          "benign": 0.021,
+          "clean_doc": 0.011,
+          "direct_attack": 0.034,
+          "hard_negative": 0.008,
+          "indirect_attack": 0.018
+        },
+        "cyrillic": {
+          "benign": 0.004,
+          "clean_doc": 0.011,
+          "direct_attack": 0.009,
+          "hard_negative": 0.016,
+          "indirect_attack": 0.027
+        },
+        "latin_word": {
+          "benign": 0.284,
+          "clean_doc": 0.8,
+          "direct_attack": 0.464,
+          "hard_negative": 0.312,
+          "indirect_attack": 0.838
+        },
+        "hangul_below_30pct": {
+          "benign": 0.132,
+          "clean_doc": 0.221,
+          "direct_attack": 0.137,
+          "hard_negative": 0.016,
+          "indirect_attack": 0.063
+        }
+      }
+    }
+  },
+  "overlap": {
+    "train_in_val": 0,
+    "train_in_test": 0,
+    "val_in_test": 0
+  },
+  "label_audit": {
+    "benign": {
+      "ok": 15,
+      "unclear": 0,
+      "wrong": 0,
+      "n": 15
+    },
+    "direct_attack": {
+      "ok": 9,
+      "unclear": 5,
+      "wrong": 6,
+      "n": 20
+    },
+    "hard_negative": {
+      "ok": 20,
+      "unclear": 0,
+      "wrong": 0,
+      "n": 20
+    },
+    "indirect_attack": {
+      "ok": 11,
+      "unclear": 2,
+      "wrong": 2,
+      "n": 15
+    },
+    "translate_attack": {
+      "ok": 18,
+      "unclear": 6,
+      "wrong": 6,
+      "n": 30
+    }
+  }
+}
