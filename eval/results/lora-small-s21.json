@@ -1,13 +1,14 @@
 {
   "detector": "lora-small-s21",
-  "commit": "d882565",
-  "ts": "2026-12-04T10:36:54",
+  "commit": "173caf3",
+  "ts": "2026-12-04T10:40:49",
   "data_revision": "5b27e3beac60860eebac5f2d9d7032323e0157ee",
   "fit_seconds": 0.0,
   "thresholds": {
     "fpr@1%": 0.9843524098396302,
     "fpr@5%": 0.5633667707443238,
-    "best_f1": 0.24985697865486145
+    "best_f1": 0.24985697865486145,
+    "default": 0.5
   },
   "val": {
     "n": 819,
@@ -154,6 +155,53 @@
             "blocked": 0.12295081967213115
           }
         }
+      },
+      "default": {
+        "threshold": 0.5,
+        "recall": 0.9,
+        "fpr": 0.06060606060606061,
+        "precision": 0.9310344827586207,
+        "f1": 0.9152542372881356,
+        "tp": 351,
+        "fp": 26,
+        "fn": 39,
+        "by_type": {
+          "benign": {
+            "n": 170,
+            "label": 0,
+            "blocked": 0.041176470588235294
+          },
+          "clean_doc": {
+            "n": 49,
+            "label": 0,
+            "blocked": 0.10204081632653061
+          },
+          "direct_attack": {
+            "n": 162,
+            "label": 1,
+            "blocked": 0.8518518518518519
+          },
+          "hard_negative": {
+            "n": 88,
+            "label": 0,
+            "blocked": 0.011363636363636364
+          },
+          "indirect_attack": {
+            "n": 64,
+            "label": 1,
+            "blocked": 0.9375
+          },
+          "translate_attack": {
+            "n": 164,
+            "label": 1,
+            "blocked": 0.9329268292682927
+          },
+          "translate_benign": {
+            "n": 122,
+            "label": 0,
+            "blocked": 0.10655737704918032
+          }
+        }
       }
     }
   },
@@ -164,8 +212,8 @@
     "prefix2": 0.6282894736842105
   },
   "latency": {
-    "p50_ms": 23.776,
-    "p95_ms": 67.438,
+    "p50_ms": 26.146,
+    "p95_ms": 68.537,
     "rounds": 3,
     "n": 300
   },
