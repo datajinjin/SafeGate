@@ -132,7 +132,7 @@ def count_params(model) -> dict[str, int]:
 
 
 @torch.no_grad()
-def predict(model, seqs: list[list[int]], pad_id: int, batch_size: int = 64) -> list[float]:
+def predict(model, seqs: list[list[int]], pad_id: int, batch_size: int = 64, attack_index: int = 1) -> list[float]:
     """Attack probability for each sequence, batched by length."""
     model.eval()
     order = sorted(range(len(seqs)), key=lambda i: len(seqs[i]))
@@ -140,7 +140,7 @@ def predict(model, seqs: list[list[int]], pad_id: int, batch_size: int = 64) -> 
     for start in range(0, len(order), batch_size):
         chunk = order[start:start + batch_size]
         ids, mask = collate([seqs[i] for i in chunk], pad_id)
-        probs = F.softmax(logits_of(model(input_ids=ids, attention_mask=mask)), dim=-1)[:, 1]
+        probs = F.softmax(logits_of(model(input_ids=ids, attention_mask=mask)), dim=-1)[:, attack_index]
         for i, p in zip(chunk, probs.tolist(), strict=True):
             out[i] = p
     return out
