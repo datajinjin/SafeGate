@@ -1,7 +1,7 @@
-.PHONY: install install-train data eval lint test
+.PHONY: install install-train data eval serve lint test
 
 install:
-	pip install -e ".[ml,dev]"
+	pip install -e ".[ml,serve,dev]"
 
 # CPU-only torch (the default PyPI wheel pulls several GB of CUDA libraries)
 install-train: install
@@ -14,6 +14,10 @@ data:
 
 eval:
 	python -m safegate.evaluate rules length tfidf --table
+
+# Gateway with the trained model (needs make install-train and models/lora-small-greet31-s13)
+serve:
+	uvicorn safegate.gateway:app --port 8000
 
 lint:
 	ruff check .

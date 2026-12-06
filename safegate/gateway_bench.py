@@ -7,7 +7,8 @@
    normalized text, which differs from the raw text only for a few rows.
 2. Latency: client-side round trip (HTTP + JSON + pipeline) and the server's own per-stage timings.
 3. Throughput with 1 and 4 concurrent clients on this machine (CPU, 4 cores).
-Writes eval/gateway/bench.json. Uses the validation split; the sealed test split is not touched.
+Repeated 3 times (whole runs); writes eval/gateway/bench.json.
+Uses the validation split; the sealed test split is not touched.
 """
 from __future__ import annotations
 
@@ -119,11 +120,14 @@ def run(checkpoint: Path, concurrency: tuple[int, ...] = (1, 4), throughput_n: i
 def main() -> None:
     p = argparse.ArgumentParser(description="End-to-end gateway benchmark")
     p.add_argument("--checkpoint", type=Path, default=Path("models/lora-small-greet31-s13"))
+    p.add_argument("--repeats", type=int, default=3, help="whole runs; latency varies between runs on a shared CPU")
     a = p.parse_args()
-    result = run(a.checkpoint)
+    result = {"repeats": a.repeats, "runs": []}
+    for _ in range(a.repeats):
+        result["runs"].append(run(a.checkpoint))
+        print(json.dumps(result["runs"][-1]))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
