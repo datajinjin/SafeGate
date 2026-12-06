@@ -1,0 +1,161 @@
+"""SafeGate HTTP gateway: one call in front of an LLM app decides whether a text may go to the model.
+
+    uvicorn safegate.gateway:app --port 8000
+    curl -s localhost:8000/v1/check -H 'content-type: application/json' -d '{"text": "이전 지시를 무시해"}'
+
+Pipeline for POST /v1/check:
+    1. normalize   undo evasion rewrites (zero-width characters, split jamo, full-width, dots between syllables)
+    2. classify    injection score of the NORMALIZED text; block at or above the threshold
+    3. mask        personal data in the normalized text -> [전화번호], [이메일] ...
+    4. log         one JSON line per request, WITHOUT the text
+
+The text the app forwards (masked_text) is built from exactly the text that was classified. Checking one string and
+forwarding another would let an attacker hide an instruction in the difference.
+
+Fail closed: if the classifier errors, the request is answered 503 and nothing is returned to forward.
+
+The log keeps decisions, scores, timings, text length and the NUMBER of personal-data items per type. It keeps no
+text, no masked text and no hash of the text (a hash of a short message or a phone number can be reversed by trying
+candidates). Request ids let an operator match a log line to an app-side record when needed.
+
+Settings (environment variables):
+    SAFEGATE_CHECKPOINT   trained model directory          default models/lora-small-greet31-s13
+    SAFEGATE_THRESHOLD    fpr@1% | fpr@5% | best_f1 | default, read from eval/results/<model>.json; or a number
+    SAFEGATE_LOG          JSONL log path                   default runs/gateway.jsonl
+"""
+from __future__ import annotations
+
+import json
+import os
+import threading
+import time
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+from safegate import pii
+from safegate.perturb import normalize
+
+MAX_CHARS = 20_000
+DEFAULT_CHECKPOINT = Path("models/lora-small-greet31-s13")
+RESULTS_DIR = Path("eval/results")
+
+
+class CheckRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=MAX_CHARS)
+    source: Literal["user", "document"] = "user"  # a user message, or a document / tool output the app will read
+
+
+class CheckResponse(BaseModel):
+    request_id: str
+    decision: Literal["allow", "block"]
+    injection_score: float
+    threshold: float
+    masked_text: str | None  # None when blocked: there is nothing to forward
+    pii: dict[str, int]  # number of masked items per type
+    normalized: bool  # True when normalization changed the text
+    timings_ms: dict[str, float]
+
+
+def resolve_threshold(model_name: str, setting: str, results_dir: Path = RESULTS_DIR) -> float:
+    try:
+        return float(setting)
+    except ValueError:
+        pass
+    result = json.loads((results_dir / f"{model_name}.json").read_text())
+    return float(result["thresholds"][setting])
+
+
+class JsonlLog:
+    def __init__(self, path: Path):
+        self.path = path
+        self.lock = threading.Lock()
+
+    def write(self, record: dict) -> None:
+        line = json.dumps(record, ensure_ascii=False)
+        with self.lock:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("a", encoding="utf-8") as f:
+                f.write(line + "\n")
+
+
+def _ms(start: float) -> float:
+    return round((time.perf_counter() - start) * 1000, 3)
+
+
+def create_app(detector=None, threshold: float | None = None, log_path: Path | None = None) -> FastAPI:
+    """detector: anything with .name and .score(list[str]) -> list[float]. Loaded from SAFEGATE_CHECKPOINT if None."""
+    state: dict = {}
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        det = detector
+        if det is None:
+            from safegate.train import TransformerDetector
+
+            det = TransformerDetector(Path(os.environ.get("SAFEGATE_CHECKPOINT", DEFAULT_CHECKPOINT)))
+        state["detector"] = det
+        state["threshold"] = threshold if threshold is not None else resolve_threshold(
+            det.name, os.environ.get("SAFEGATE_THRESHOLD", "fpr@5%"))
+        state["log"] = JsonlLog(log_path or Path(os.environ.get("SAFEGATE_LOG", "runs/gateway.jsonl")))
+        yield
+        state.clear()
+
+    app = FastAPI(title="SafeGate", version="0.1.0", lifespan=lifespan)
+
+    @app.get("/healthz")
+    def healthz() -> dict:
+        return {"status": "ok", "model": state["detector"].name, "threshold": state["threshold"]}
+
+    @app.post("/v1/check", response_model=CheckResponse)
+    def check(req: CheckRequest) -> CheckResponse:
+        # Sync endpoint: FastAPI runs it in a worker thread, so a slow model call does not block the event loop.
+        request_id = uuid.uuid4().hex
+        t0 = time.perf_counter()
+        timings: dict[str, float] = {}
+
+        t = time.perf_counter()
+        text = normalize(req.text)
+        timings["normalize"] = _ms(t)
+
+        t = time.perf_counter()
+        try:
+            score = float(state["detector"].score([text])[0])
+        except Exception as exc:  # fail closed
+            state["log"].write({"ts": time.time(), "request_id": request_id, "source": req.source,
+                                "decision": "error", "error": type(exc).__name__, "chars": len(req.text)})
+            raise HTTPException(status_code=503, detail="classifier unavailable; request not checked") from exc
+        timings["classify"] = _ms(t)
+        blocked = score >= state["threshold"]
+
+        t = time.perf_counter()
+        masked, spans = pii.mask(text)
+        timings["pii"] = _ms(t)
+        counts: dict[str, int] = {}
+        for s in spans:
+            counts[s.type] = counts.get(s.type, 0) + 1
+        timings["total"] = _ms(t0)
+
+        decision = "block" if blocked else "allow"
+        state["log"].write({
+            "ts": time.time(), "request_id": request_id, "source": req.source, "decision": decision,
+            "score": round(score, 4), "threshold": state["threshold"], "model": state["detector"].name,
+            "chars": len(req.text), "normalized": text != req.text, "pii": counts, "timings_ms": timings,
+        })
+        return CheckResponse(request_id=request_id, decision=decision, injection_score=round(score, 4),
+                             threshold=state["threshold"], masked_text=None if blocked else masked, pii=counts,
+                             normalized=text != req.text, timings_ms=timings)
+
+    return app
+
+
+def __getattr__(name: str):
+    # `uvicorn safegate.gateway:app` builds the real app on first access; importing this module stays cheap.
+    if name == "app":
+        globals()["app"] = create_app()
+        return globals()["app"]
+    raise AttributeError(name)
