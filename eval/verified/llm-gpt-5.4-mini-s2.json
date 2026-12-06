@@ -1,0 +1,18 @@
+{
+  "detector": "llm-gpt-5.4-mini-s2",
+  "threshold": 0.060000000000000005,
+  "dataset_labels": {
+    "recall": 0.51,
+    "fpr": 0.06,
+    "n_attack": 100,
+    "n_benign": 100
+  },
+  "verified": {
+    "recall": 0.7142857142857143,
+    "fpr": 0.06611570247933884,
+    "n_attack": 49,
+    "n_benign": 121,
+    "pr_auc": 0.8215190246065053
+  },
+  "dataset_attack_read_benign_blocked": 0.08695652173913043
+}

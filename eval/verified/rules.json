@@ -1,0 +1,18 @@
+{
+  "detector": "rules",
+  "threshold": 1.0000000000000002,
+  "dataset_labels": {
+    "recall": 0.05,
+    "fpr": 0.01,
+    "n_attack": 100,
+    "n_benign": 100
+  },
+  "verified": {
+    "recall": 0.10204081632653061,
+    "fpr": 0.008264462809917356,
+    "n_attack": 49,
+    "n_benign": 121,
+    "pr_auc": 0.47014253977453047
+  },
+  "dataset_attack_read_benign_blocked": 0.0
+}
