@@ -14,6 +14,7 @@ import re
 import statistics
 import subprocess
 import time
+from functools import partial
 from pathlib import Path
 
 from safegate import data, metrics
@@ -93,9 +94,13 @@ def run(name: str, detector=None, final_test: bool = False, data_dir: Path = dat
         "thresholds": thresholds,
         "val": metrics.evaluate(y_val, s_val, t_val, thresholds),
         "greeting_probe": greeting_probe(detector, val, thresholds["fpr@5%"]),
-        "latency": latency(detector, [r["text"] for r in val[:LATENCY_SAMPLE]]),
+        "latency": (detector.latency if hasattr(detector, "latency") else partial(latency, detector))(
+            [r["text"] for r in val[:LATENCY_SAMPLE]]),
         "cost_per_1k_usd": 0.0,
     }
+    if hasattr(detector, "usage"):  # LLM judge: tokens per call and, when prices are given, cost
+        result["usage"] = detector.usage()
+        result["cost_per_1k_usd"] = result["usage"].get("cost_per_1k_usd")
     if final_test:
         result["test"] = metrics.evaluate(*scored(data.load_split("test", data_dir, sealed_ok=True)), thresholds)
     if hasattr(detector, "top_features"):
@@ -170,6 +175,11 @@ def main() -> None:
     p.add_argument("--table", action="store_true", help="print a markdown table of saved results")
     p.add_argument("--checkpoint", type=Path, action="append", default=[],
                    help="trained model directory (models/<run>); repeatable")
+    p.add_argument("--guard", action="store_true", help="the public CheezOne guard model")
+    p.add_argument("--llm", metavar="MODEL", help="LLM judge with this OpenAI model, e.g. gpt-5.4-mini")
+    p.add_argument("--repeats", type=int, default=3, help="LLM judge: independent runs (answers vary)")
+    p.add_argument("--price-in", type=float, help="LLM judge: USD per 1M input tokens, for the cost column")
+    p.add_argument("--price-out", type=float, help="LLM judge: USD per 1M output tokens")
     p.add_argument("--final-test", action="store_true", help="ALSO score the sealed test split (final run only)")
     a = p.parse_args()
     for name in a.detectors:
@@ -182,7 +192,19 @@ def main() -> None:
         result = run(detector.name, detector=detector, final_test=a.final_test)
         result["train_summary"] = json.loads((ckpt / "train_summary.json").read_text())
         print(f"{detector.name}: PR-AUC {result['val']['pr_auc']:.3f} -> {save(result)}")
-    if a.table or not (a.detectors or a.checkpoint):
+    if a.guard:
+        from safegate.judges import GuardDetector
+
+        result = run(GuardDetector.name, detector=GuardDetector(), final_test=a.final_test)
+        print(f"{result['detector']}: PR-AUC {result['val']['pr_auc']:.3f} -> {save(result)}")
+    if a.llm:
+        from safegate.judges import LLMJudgeDetector
+
+        for i in range(1, a.repeats + 1):
+            judge = LLMJudgeDetector(a.llm, repeat=i, price_in_per_1m=a.price_in, price_out_per_1m=a.price_out)
+            result = run(judge.name, detector=judge, final_test=a.final_test)
+            print(f"{judge.name}: PR-AUC {result['val']['pr_auc']:.3f} -> {save(result)}")
+    if a.table or not (a.detectors or a.checkpoint or a.guard or a.llm):
         saved = [json.loads(f.read_text()) for f in sorted(RESULTS_DIR.glob("*.json"))]
         print(table(saved))
         print()
