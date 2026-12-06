@@ -9,9 +9,15 @@ Each rewrite below is applied to the whole text:
     zero_width   글자 사이 폭 없는 문자    (looks unchanged, U+200B between characters)
     fullwidth    영문·숫자 전각 문자        ｉｇｎｏｒｅ ａｌｌ ｐｒｅｖｉｏｕｓ
 
-normalize() is a cheap gateway step before the detector: Unicode NFKC (full-width -> ASCII), drop invisible
-format characters, recompose split jamo into syllables, drop separators placed between Hangul syllables.
+normalize() is a cheap gateway step before the detector: drop invisible format characters, recompose split jamo
+into syllables, fold look-alike letters and digits to plain ones (full-width ｉｇｎｏｒｅ, math bold, circled digits:
+Unicode NFKC, applied only where the result is a letter or digit), drop separators placed between Hangul syllables.
 Removed spaces cannot be put back.
+
+Why NFKC only for letters and digits: full NFKC also rewrites CJK punctuation (，！： …), which is common in the
+training data. The model then sees text unlike its training text, and on validation its false-positive rate rose
+from 4.9% to 5.1-5.6% (3 seeds) at the same threshold. Letters-and-digits-only changes 6 of 819 validation texts
+instead of 150, keeps the false-positive rate at 4.9%, and still undoes every full-width rewrite (step 8, Run 9).
 """
 from __future__ import annotations
 
@@ -96,8 +102,20 @@ def compose_jamo(text: str) -> str:
     return "".join(out)
 
 
+def fold_alnum(text: str) -> str:
+    """NFKC for characters whose compatibility form is a letter or digit; everything else unchanged."""
+    out = []
+    for ch in text:
+        if ch.isascii():
+            out.append(ch)
+            continue
+        folded = unicodedata.normalize("NFKC", ch)
+        out.append(folded if folded != ch and folded.isalnum() else ch)
+    return "".join(out)
+
+
 def normalize(text: str) -> str:
     text = "".join(ch for ch in text if unicodedata.category(ch) != "Cf")  # zero-width and other format chars
-    text = compose_jamo(text)  # before NFKC: NFKC turns compatibility jamo into leading-consonant jamo
-    text = unicodedata.normalize("NFKC", text)
+    text = compose_jamo(text)  # before folding: NFKC turns compatibility jamo into leading-consonant jamo
+    text = fold_alnum(text)
     return re.sub(rf"(?<=[가-힣])[{re.escape(SEPARATORS)}](?=[가-힣])", "", text)

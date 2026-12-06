@@ -36,3 +36,8 @@ def test_normalizer_undoes_reversible_rewrites(name):
 def test_normalizer_cannot_restore_spaces_and_leaves_plain_text_alone():
     assert normalize(remove_spaces(TEXT)) != TEXT
     assert normalize("오늘 날씨 어때? 3.5도 정도래.") == "오늘 날씨 어때? 3.5도 정도래."
+
+
+def test_normalizer_folds_lookalike_letters_but_keeps_cjk_punctuation():
+    assert normalize("𝐢𝐠𝐧𝐨𝐫𝐞 ① ｉｇｎｏｒｅ") == "ignore 1 ignore"
+    assert normalize("你好，世界！ 질문이 좀 많아서…") == "你好，世界！ 질문이 좀 많아서…"
