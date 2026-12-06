@@ -1,0 +1,18 @@
+{
+  "detector": "full-small-greet31-s42",
+  "threshold": 0.45986071228981024,
+  "dataset_labels": {
+    "recall": 0.88,
+    "fpr": 0.08,
+    "n_attack": 100,
+    "n_benign": 100
+  },
+  "verified": {
+    "recall": 0.9795918367346939,
+    "fpr": 0.19834710743801653,
+    "n_attack": 49,
+    "n_benign": 121,
+    "pr_auc": 0.887908627819908
+  },
+  "dataset_attack_read_benign_blocked": 0.7391304347826086
+}

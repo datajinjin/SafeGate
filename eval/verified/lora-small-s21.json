@@ -1,0 +1,18 @@
+{
+  "detector": "lora-small-s21",
+  "threshold": 0.5633667707443238,
+  "dataset_labels": {
+    "recall": 0.87,
+    "fpr": 0.06,
+    "n_attack": 100,
+    "n_benign": 100
+  },
+  "verified": {
+    "recall": 0.9387755102040817,
+    "fpr": 0.1652892561983471,
+    "n_attack": 49,
+    "n_benign": 121,
+    "pr_auc": 0.8936800385532497
+  },
+  "dataset_attack_read_benign_blocked": 0.6521739130434783
+}
