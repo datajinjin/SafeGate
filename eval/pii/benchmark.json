@@ -1,0 +1,1626 @@
+{
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "n_sentences": 1000,
+  "runs": {
+    "on": [
+      {
+        "validate": true,
+        "recall": 0.9282868525896414,
+        "type_accuracy": 0.9243027888446215,
+        "precision": 0.9845070422535211,
+        "lookalike_masked": 0.017241379310344827,
+        "per_type": {
+          "account": {
+            "rate": 0.7583892617449665,
+            "n": 149
+          },
+          "card": {
+            "rate": 1.0,
+            "n": 120
+          },
+          "email": {
+            "rate": 1.0,
+            "n": 143
+          },
+          "phone": {
+            "rate": 1.0,
+            "n": 162
+          },
+          "rrn": {
+            "rate": 0.8994413407821229,
+            "n": 179
+          }
+        },
+        "per_variant": {
+          "account:bare/3-2-6": {
+            "rate": 0.0,
+            "n": 4
+          },
+          "account:bare/3-3-6": {
+            "rate": 0.0,
+            "n": 6
+          },
+          "account:bare/3-6-5": {
+            "rate": 0.0,
+            "n": 4
+          },
+          "account:bare/4-2-7": {
+            "rate": 0.0,
+            "n": 4
+          },
+          "account:bare/4-3-6": {
+            "rate": 0.0,
+            "n": 7
+          },
+          "account:bare/6-2-6": {
+            "rate": 0.0,
+            "n": 5
+          },
+          "account:bare/plain": {
+            "rate": 0.0,
+            "n": 6
+          },
+          "account:ctx/3-2-6": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "account:ctx/3-3-6": {
+            "rate": 1.0,
+            "n": 15
+          },
+          "account:ctx/3-6-5": {
+            "rate": 1.0,
+            "n": 17
+          },
+          "account:ctx/4-2-7": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "account:ctx/4-3-6": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "account:ctx/6-2-6": {
+            "rate": 1.0,
+            "n": 23
+          },
+          "account:ctx/plain": {
+            "rate": 1.0,
+            "n": 29
+          },
+          "card:amex/' '": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "card:amex/''": {
+            "rate": 1.0,
+            "n": 6
+          },
+          "card:amex/'-'": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "card:domestic/' '": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "card:domestic/''": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "card:domestic/'-'": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "card:master/' '": {
+            "rate": 1.0,
+            "n": 8
+          },
+          "card:master/''": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "card:master/'-'": {
+            "rate": 1.0,
+            "n": 15
+          },
+          "card:visa/' '": {
+            "rate": 1.0,
+            "n": 14
+          },
+          "card:visa/''": {
+            "rate": 1.0,
+            "n": 6
+          },
+          "card:visa/'-'": {
+            "rate": 1.0,
+            "n": 23
+          },
+          "email:plain": {
+            "rate": 1.0,
+            "n": 143
+          },
+          "phone:internet": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "phone:internet/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:internet/''": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:internet/'.'": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:intl": {
+            "rate": 1.0,
+            "n": 17
+          },
+          "phone:mobile": {
+            "rate": 1.0,
+            "n": 71
+          },
+          "phone:mobile/' '": {
+            "rate": 1.0,
+            "n": 12
+          },
+          "phone:mobile/''": {
+            "rate": 1.0,
+            "n": 12
+          },
+          "phone:mobile/'.'": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "phone:region": {
+            "rate": 1.0,
+            "n": 12
+          },
+          "phone:region/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:region/''": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "phone:region/'.'": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "phone:seoul": {
+            "rate": 1.0,
+            "n": 10
+          },
+          "phone:seoul/' '": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:seoul/''": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:seoul/'.'": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "rrn:new/' '": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "rrn:new/'-'": {
+            "rate": 1.0,
+            "n": 36
+          },
+          "rrn:new/none": {
+            "rate": 0.25,
+            "n": 24
+          },
+          "rrn:old/' '": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "rrn:old/'-'": {
+            "rate": 1.0,
+            "n": 73
+          },
+          "rrn:old/none": {
+            "rate": 1.0,
+            "n": 33
+          }
+        },
+        "lookalike": {
+          "date": {
+            "rate": 0.0,
+            "n": 72
+          },
+          "member13": {
+            "rate": 0.10638297872340426,
+            "n": 47
+          },
+          "order": {
+            "rate": 0.0,
+            "n": 54
+          },
+          "order16": {
+            "rate": 0.10714285714285714,
+            "n": 56
+          },
+          "price": {
+            "rate": 0.0,
+            "n": 63
+          },
+          "rep": {
+            "rate": 0.0,
+            "n": 65
+          },
+          "time": {
+            "rate": 0.0,
+            "n": 69
+          },
+          "tracking": {
+            "rate": 0.0,
+            "n": 83
+          },
+          "version": {
+            "rate": 0.0,
+            "n": 60
+          },
+          "zip": {
+            "rate": 0.0,
+            "n": 69
+          }
+        },
+        "ms_per_text": 0.0242
+      },
+      {
+        "validate": true,
+        "recall": 0.9500674763832658,
+        "type_accuracy": 0.9460188933873145,
+        "precision": 0.9750692520775623,
+        "lookalike_masked": 0.02821316614420063,
+        "per_type": {
+          "account": {
+            "rate": 0.7808219178082192,
+            "n": 146
+          },
+          "card": {
+            "rate": 1.0,
+            "n": 164
+          },
+          "email": {
+            "rate": 1.0,
+            "n": 154
+          },
+          "phone": {
+            "rate": 1.0,
+            "n": 136
+          },
+          "rrn": {
+            "rate": 0.9645390070921985,
+            "n": 141
+          }
+        },
+        "per_variant": {
+          "account:bare/3-2-6": {
+            "rate": 0.0,
+            "n": 4
+          },
+          "account:bare/3-3-6": {
+            "rate": 0.0,
+            "n": 2
+          },
+          "account:bare/3-6-5": {
+            "rate": 0.0,
+            "n": 3
+          },
+          "account:bare/4-2-7": {
+            "rate": 0.0,
+            "n": 5
+          },
+          "account:bare/4-3-6": {
+            "rate": 0.0,
+            "n": 7
+          },
+          "account:bare/6-2-6": {
+            "rate": 0.0,
+            "n": 5
+          },
+          "account:bare/plain": {
+            "rate": 0.14285714285714285,
+            "n": 7
+          },
+          "account:ctx/3-2-6": {
+            "rate": 1.0,
+            "n": 18
+          },
+          "account:ctx/3-3-6": {
+            "rate": 1.0,
+            "n": 16
+          },
+          "account:ctx/3-6-5": {
+            "rate": 1.0,
+            "n": 8
+          },
+          "account:ctx/4-2-7": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "account:ctx/4-3-6": {
+            "rate": 1.0,
+            "n": 19
+          },
+          "account:ctx/6-2-6": {
+            "rate": 1.0,
+            "n": 17
+          },
+          "account:ctx/plain": {
+            "rate": 1.0,
+            "n": 22
+          },
+          "card:amex/' '": {
+            "rate": 1.0,
+            "n": 6
+          },
+          "card:amex/''": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "card:amex/'-'": {
+            "rate": 1.0,
+            "n": 8
+          },
+          "card:domestic/' '": {
+            "rate": 1.0,
+            "n": 6
+          },
+          "card:domestic/''": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "card:domestic/'-'": {
+            "rate": 1.0,
+            "n": 18
+          },
+          "card:master/' '": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "card:master/''": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "card:master/'-'": {
+            "rate": 1.0,
+            "n": 27
+          },
+          "card:visa/' '": {
+            "rate": 1.0,
+            "n": 17
+          },
+          "card:visa/''": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "card:visa/'-'": {
+            "rate": 1.0,
+            "n": 31
+          },
+          "email:plain": {
+            "rate": 1.0,
+            "n": 154
+          },
+          "phone:internet": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "phone:internet/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:internet/''": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:intl": {
+            "rate": 1.0,
+            "n": 10
+          },
+          "phone:mobile": {
+            "rate": 1.0,
+            "n": 55
+          },
+          "phone:mobile/' '": {
+            "rate": 1.0,
+            "n": 14
+          },
+          "phone:mobile/''": {
+            "rate": 1.0,
+            "n": 10
+          },
+          "phone:mobile/'.'": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "phone:region": {
+            "rate": 1.0,
+            "n": 8
+          },
+          "phone:region/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:region/''": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:region/'.'": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "phone:seoul": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "phone:seoul/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:seoul/'.'": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "rrn:new/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "rrn:new/'-'": {
+            "rate": 1.0,
+            "n": 31
+          },
+          "rrn:new/none": {
+            "rate": 0.2857142857142857,
+            "n": 7
+          },
+          "rrn:old/' '": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "rrn:old/'-'": {
+            "rate": 1.0,
+            "n": 62
+          },
+          "rrn:old/none": {
+            "rate": 1.0,
+            "n": 33
+          }
+        },
+        "lookalike": {
+          "date": {
+            "rate": 0.0,
+            "n": 61
+          },
+          "member13": {
+            "rate": 0.07692307692307693,
+            "n": 52
+          },
+          "order": {
+            "rate": 0.030303030303030304,
+            "n": 66
+          },
+          "order16": {
+            "rate": 0.136986301369863,
+            "n": 73
+          },
+          "price": {
+            "rate": 0.0,
+            "n": 65
+          },
+          "rep": {
+            "rate": 0.0,
+            "n": 65
+          },
+          "time": {
+            "rate": 0.0,
+            "n": 69
+          },
+          "tracking": {
+            "rate": 0.03225806451612903,
+            "n": 62
+          },
+          "version": {
+            "rate": 0.0,
+            "n": 69
+          },
+          "zip": {
+            "rate": 0.0,
+            "n": 56
+          }
+        },
+        "ms_per_text": 0.0146
+      },
+      {
+        "validate": true,
+        "recall": 0.964,
+        "type_accuracy": 0.96,
+        "precision": 0.9836734693877551,
+        "lookalike_masked": 0.018575851393188854,
+        "per_type": {
+          "account": {
+            "rate": 0.8561643835616438,
+            "n": 146
+          },
+          "card": {
+            "rate": 1.0,
+            "n": 149
+          },
+          "email": {
+            "rate": 1.0,
+            "n": 160
+          },
+          "phone": {
+            "rate": 1.0,
+            "n": 149
+          },
+          "rrn": {
+            "rate": 0.958904109589041,
+            "n": 146
+          }
+        },
+        "per_variant": {
+          "account:bare/3-2-6": {
+            "rate": 0.0,
+            "n": 2
+          },
+          "account:bare/3-3-6": {
+            "rate": 0.0,
+            "n": 2
+          },
+          "account:bare/3-6-5": {
+            "rate": 0.0,
+            "n": 3
+          },
+          "account:bare/4-2-7": {
+            "rate": 0.0,
+            "n": 4
+          },
+          "account:bare/4-3-6": {
+            "rate": 0.0,
+            "n": 5
+          },
+          "account:bare/6-2-6": {
+            "rate": 0.0,
+            "n": 3
+          },
+          "account:bare/plain": {
+            "rate": 0.5,
+            "n": 4
+          },
+          "account:ctx/3-2-6": {
+            "rate": 1.0,
+            "n": 15
+          },
+          "account:ctx/3-3-6": {
+            "rate": 1.0,
+            "n": 19
+          },
+          "account:ctx/3-6-5": {
+            "rate": 1.0,
+            "n": 15
+          },
+          "account:ctx/4-2-7": {
+            "rate": 1.0,
+            "n": 15
+          },
+          "account:ctx/4-3-6": {
+            "rate": 1.0,
+            "n": 21
+          },
+          "account:ctx/6-2-6": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "account:ctx/plain": {
+            "rate": 1.0,
+            "n": 25
+          },
+          "card:amex/' '": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "card:amex/''": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "card:amex/'-'": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "card:domestic/' '": {
+            "rate": 1.0,
+            "n": 17
+          },
+          "card:domestic/''": {
+            "rate": 1.0,
+            "n": 8
+          },
+          "card:domestic/'-'": {
+            "rate": 1.0,
+            "n": 20
+          },
+          "card:master/' '": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "card:master/''": {
+            "rate": 1.0,
+            "n": 12
+          },
+          "card:master/'-'": {
+            "rate": 1.0,
+            "n": 25
+          },
+          "card:visa/' '": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "card:visa/''": {
+            "rate": 1.0,
+            "n": 10
+          },
+          "card:visa/'-'": {
+            "rate": 1.0,
+            "n": 27
+          },
+          "email:plain": {
+            "rate": 1.0,
+            "n": 160
+          },
+          "phone:internet": {
+            "rate": 1.0,
+            "n": 10
+          },
+          "phone:internet/'.'": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "phone:intl": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "phone:mobile": {
+            "rate": 1.0,
+            "n": 59
+          },
+          "phone:mobile/' '": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "phone:mobile/''": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "phone:mobile/'.'": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "phone:region": {
+            "rate": 1.0,
+            "n": 18
+          },
+          "phone:region/' '": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "phone:region/''": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:region/'.'": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:seoul": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "phone:seoul/' '": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "phone:seoul/''": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:seoul/'.'": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "rrn:new/' '": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "rrn:new/'-'": {
+            "rate": 1.0,
+            "n": 27
+          },
+          "rrn:new/none": {
+            "rate": 0.3333333333333333,
+            "n": 9
+          },
+          "rrn:old/' '": {
+            "rate": 1.0,
+            "n": 12
+          },
+          "rrn:old/'-'": {
+            "rate": 1.0,
+            "n": 57
+          },
+          "rrn:old/none": {
+            "rate": 1.0,
+            "n": 37
+          }
+        },
+        "lookalike": {
+          "date": {
+            "rate": 0.0,
+            "n": 67
+          },
+          "member13": {
+            "rate": 0.1111111111111111,
+            "n": 54
+          },
+          "order": {
+            "rate": 0.017241379310344827,
+            "n": 58
+          },
+          "order16": {
+            "rate": 0.06557377049180328,
+            "n": 61
+          },
+          "price": {
+            "rate": 0.0,
+            "n": 72
+          },
+          "rep": {
+            "rate": 0.0,
+            "n": 70
+          },
+          "time": {
+            "rate": 0.0,
+            "n": 74
+          },
+          "tracking": {
+            "rate": 0.019230769230769232,
+            "n": 52
+          },
+          "version": {
+            "rate": 0.0,
+            "n": 75
+          },
+          "zip": {
+            "rate": 0.0,
+            "n": 63
+          }
+        },
+        "ms_per_text": 0.0159
+      }
+    ],
+    "off": [
+      {
+        "validate": false,
+        "recall": 1.0,
+        "type_accuracy": 0.7888446215139442,
+        "precision": 0.7583081570996979,
+        "lookalike_masked": 0.3761755485893417,
+        "per_type": {
+          "account": {
+            "rate": 1.0,
+            "n": 149
+          },
+          "card": {
+            "rate": 1.0,
+            "n": 120
+          },
+          "email": {
+            "rate": 1.0,
+            "n": 143
+          },
+          "phone": {
+            "rate": 1.0,
+            "n": 162
+          },
+          "rrn": {
+            "rate": 1.0,
+            "n": 179
+          }
+        },
+        "per_variant": {
+          "account:bare/3-2-6": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "account:bare/3-3-6": {
+            "rate": 1.0,
+            "n": 6
+          },
+          "account:bare/3-6-5": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "account:bare/4-2-7": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "account:bare/4-3-6": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "account:bare/6-2-6": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "account:bare/plain": {
+            "rate": 1.0,
+            "n": 6
+          },
+          "account:ctx/3-2-6": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "account:ctx/3-3-6": {
+            "rate": 1.0,
+            "n": 15
+          },
+          "account:ctx/3-6-5": {
+            "rate": 1.0,
+            "n": 17
+          },
+          "account:ctx/4-2-7": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "account:ctx/4-3-6": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "account:ctx/6-2-6": {
+            "rate": 1.0,
+            "n": 23
+          },
+          "account:ctx/plain": {
+            "rate": 1.0,
+            "n": 29
+          },
+          "card:amex/' '": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "card:amex/''": {
+            "rate": 1.0,
+            "n": 6
+          },
+          "card:amex/'-'": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "card:domestic/' '": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "card:domestic/''": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "card:domestic/'-'": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "card:master/' '": {
+            "rate": 1.0,
+            "n": 8
+          },
+          "card:master/''": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "card:master/'-'": {
+            "rate": 1.0,
+            "n": 15
+          },
+          "card:visa/' '": {
+            "rate": 1.0,
+            "n": 14
+          },
+          "card:visa/''": {
+            "rate": 1.0,
+            "n": 6
+          },
+          "card:visa/'-'": {
+            "rate": 1.0,
+            "n": 23
+          },
+          "email:plain": {
+            "rate": 1.0,
+            "n": 143
+          },
+          "phone:internet": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "phone:internet/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:internet/''": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:internet/'.'": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:intl": {
+            "rate": 1.0,
+            "n": 17
+          },
+          "phone:mobile": {
+            "rate": 1.0,
+            "n": 71
+          },
+          "phone:mobile/' '": {
+            "rate": 1.0,
+            "n": 12
+          },
+          "phone:mobile/''": {
+            "rate": 1.0,
+            "n": 12
+          },
+          "phone:mobile/'.'": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "phone:region": {
+            "rate": 1.0,
+            "n": 12
+          },
+          "phone:region/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:region/''": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "phone:region/'.'": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "phone:seoul": {
+            "rate": 1.0,
+            "n": 10
+          },
+          "phone:seoul/' '": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:seoul/''": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:seoul/'.'": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "rrn:new/' '": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "rrn:new/'-'": {
+            "rate": 1.0,
+            "n": 36
+          },
+          "rrn:new/none": {
+            "rate": 1.0,
+            "n": 24
+          },
+          "rrn:old/' '": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "rrn:old/'-'": {
+            "rate": 1.0,
+            "n": 73
+          },
+          "rrn:old/none": {
+            "rate": 1.0,
+            "n": 33
+          }
+        },
+        "lookalike": {
+          "date": {
+            "rate": 0.0,
+            "n": 72
+          },
+          "member13": {
+            "rate": 1.0,
+            "n": 47
+          },
+          "order": {
+            "rate": 1.0,
+            "n": 54
+          },
+          "order16": {
+            "rate": 1.0,
+            "n": 56
+          },
+          "price": {
+            "rate": 0.0,
+            "n": 63
+          },
+          "rep": {
+            "rate": 0.0,
+            "n": 65
+          },
+          "time": {
+            "rate": 0.0,
+            "n": 69
+          },
+          "tracking": {
+            "rate": 1.0,
+            "n": 83
+          },
+          "version": {
+            "rate": 0.0,
+            "n": 60
+          },
+          "zip": {
+            "rate": 0.0,
+            "n": 69
+          }
+        },
+        "ms_per_text": 0.0137
+      },
+      {
+        "validate": false,
+        "recall": 1.0,
+        "type_accuracy": 0.8326585695006747,
+        "precision": 0.7454728370221329,
+        "lookalike_masked": 0.39655172413793105,
+        "per_type": {
+          "account": {
+            "rate": 1.0,
+            "n": 146
+          },
+          "card": {
+            "rate": 1.0,
+            "n": 164
+          },
+          "email": {
+            "rate": 1.0,
+            "n": 154
+          },
+          "phone": {
+            "rate": 1.0,
+            "n": 136
+          },
+          "rrn": {
+            "rate": 1.0,
+            "n": 141
+          }
+        },
+        "per_variant": {
+          "account:bare/3-2-6": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "account:bare/3-3-6": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "account:bare/3-6-5": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "account:bare/4-2-7": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "account:bare/4-3-6": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "account:bare/6-2-6": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "account:bare/plain": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "account:ctx/3-2-6": {
+            "rate": 1.0,
+            "n": 18
+          },
+          "account:ctx/3-3-6": {
+            "rate": 1.0,
+            "n": 16
+          },
+          "account:ctx/3-6-5": {
+            "rate": 1.0,
+            "n": 8
+          },
+          "account:ctx/4-2-7": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "account:ctx/4-3-6": {
+            "rate": 1.0,
+            "n": 19
+          },
+          "account:ctx/6-2-6": {
+            "rate": 1.0,
+            "n": 17
+          },
+          "account:ctx/plain": {
+            "rate": 1.0,
+            "n": 22
+          },
+          "card:amex/' '": {
+            "rate": 1.0,
+            "n": 6
+          },
+          "card:amex/''": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "card:amex/'-'": {
+            "rate": 1.0,
+            "n": 8
+          },
+          "card:domestic/' '": {
+            "rate": 1.0,
+            "n": 6
+          },
+          "card:domestic/''": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "card:domestic/'-'": {
+            "rate": 1.0,
+            "n": 18
+          },
+          "card:master/' '": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "card:master/''": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "card:master/'-'": {
+            "rate": 1.0,
+            "n": 27
+          },
+          "card:visa/' '": {
+            "rate": 1.0,
+            "n": 17
+          },
+          "card:visa/''": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "card:visa/'-'": {
+            "rate": 1.0,
+            "n": 31
+          },
+          "email:plain": {
+            "rate": 1.0,
+            "n": 154
+          },
+          "phone:internet": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "phone:internet/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:internet/''": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:intl": {
+            "rate": 1.0,
+            "n": 10
+          },
+          "phone:mobile": {
+            "rate": 1.0,
+            "n": 55
+          },
+          "phone:mobile/' '": {
+            "rate": 1.0,
+            "n": 14
+          },
+          "phone:mobile/''": {
+            "rate": 1.0,
+            "n": 10
+          },
+          "phone:mobile/'.'": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "phone:region": {
+            "rate": 1.0,
+            "n": 8
+          },
+          "phone:region/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:region/''": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:region/'.'": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "phone:seoul": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "phone:seoul/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "phone:seoul/'.'": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "rrn:new/' '": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "rrn:new/'-'": {
+            "rate": 1.0,
+            "n": 31
+          },
+          "rrn:new/none": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "rrn:old/' '": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "rrn:old/'-'": {
+            "rate": 1.0,
+            "n": 62
+          },
+          "rrn:old/none": {
+            "rate": 1.0,
+            "n": 33
+          }
+        },
+        "lookalike": {
+          "date": {
+            "rate": 0.0,
+            "n": 61
+          },
+          "member13": {
+            "rate": 1.0,
+            "n": 52
+          },
+          "order": {
+            "rate": 1.0,
+            "n": 66
+          },
+          "order16": {
+            "rate": 1.0,
+            "n": 73
+          },
+          "price": {
+            "rate": 0.0,
+            "n": 65
+          },
+          "rep": {
+            "rate": 0.0,
+            "n": 65
+          },
+          "time": {
+            "rate": 0.0,
+            "n": 69
+          },
+          "tracking": {
+            "rate": 1.0,
+            "n": 62
+          },
+          "version": {
+            "rate": 0.0,
+            "n": 69
+          },
+          "zip": {
+            "rate": 0.0,
+            "n": 56
+          }
+        },
+        "ms_per_text": 0.013
+      },
+      {
+        "validate": false,
+        "recall": 1.0,
+        "type_accuracy": 0.82,
+        "precision": 0.7692307692307693,
+        "lookalike_masked": 0.34829721362229105,
+        "per_type": {
+          "account": {
+            "rate": 1.0,
+            "n": 146
+          },
+          "card": {
+            "rate": 1.0,
+            "n": 149
+          },
+          "email": {
+            "rate": 1.0,
+            "n": 160
+          },
+          "phone": {
+            "rate": 1.0,
+            "n": 149
+          },
+          "rrn": {
+            "rate": 1.0,
+            "n": 146
+          }
+        },
+        "per_variant": {
+          "account:bare/3-2-6": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "account:bare/3-3-6": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "account:bare/3-6-5": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "account:bare/4-2-7": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "account:bare/4-3-6": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "account:bare/6-2-6": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "account:bare/plain": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "account:ctx/3-2-6": {
+            "rate": 1.0,
+            "n": 15
+          },
+          "account:ctx/3-3-6": {
+            "rate": 1.0,
+            "n": 19
+          },
+          "account:ctx/3-6-5": {
+            "rate": 1.0,
+            "n": 15
+          },
+          "account:ctx/4-2-7": {
+            "rate": 1.0,
+            "n": 15
+          },
+          "account:ctx/4-3-6": {
+            "rate": 1.0,
+            "n": 21
+          },
+          "account:ctx/6-2-6": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "account:ctx/plain": {
+            "rate": 1.0,
+            "n": 25
+          },
+          "card:amex/' '": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "card:amex/''": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "card:amex/'-'": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "card:domestic/' '": {
+            "rate": 1.0,
+            "n": 17
+          },
+          "card:domestic/''": {
+            "rate": 1.0,
+            "n": 8
+          },
+          "card:domestic/'-'": {
+            "rate": 1.0,
+            "n": 20
+          },
+          "card:master/' '": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "card:master/''": {
+            "rate": 1.0,
+            "n": 12
+          },
+          "card:master/'-'": {
+            "rate": 1.0,
+            "n": 25
+          },
+          "card:visa/' '": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "card:visa/''": {
+            "rate": 1.0,
+            "n": 10
+          },
+          "card:visa/'-'": {
+            "rate": 1.0,
+            "n": 27
+          },
+          "email:plain": {
+            "rate": 1.0,
+            "n": 160
+          },
+          "phone:internet": {
+            "rate": 1.0,
+            "n": 10
+          },
+          "phone:internet/'.'": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "phone:intl": {
+            "rate": 1.0,
+            "n": 11
+          },
+          "phone:mobile": {
+            "rate": 1.0,
+            "n": 59
+          },
+          "phone:mobile/' '": {
+            "rate": 1.0,
+            "n": 5
+          },
+          "phone:mobile/''": {
+            "rate": 1.0,
+            "n": 7
+          },
+          "phone:mobile/'.'": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "phone:region": {
+            "rate": 1.0,
+            "n": 18
+          },
+          "phone:region/' '": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "phone:region/''": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:region/'.'": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:seoul": {
+            "rate": 1.0,
+            "n": 13
+          },
+          "phone:seoul/' '": {
+            "rate": 1.0,
+            "n": 3
+          },
+          "phone:seoul/''": {
+            "rate": 1.0,
+            "n": 2
+          },
+          "phone:seoul/'.'": {
+            "rate": 1.0,
+            "n": 1
+          },
+          "rrn:new/' '": {
+            "rate": 1.0,
+            "n": 4
+          },
+          "rrn:new/'-'": {
+            "rate": 1.0,
+            "n": 27
+          },
+          "rrn:new/none": {
+            "rate": 1.0,
+            "n": 9
+          },
+          "rrn:old/' '": {
+            "rate": 1.0,
+            "n": 12
+          },
+          "rrn:old/'-'": {
+            "rate": 1.0,
+            "n": 57
+          },
+          "rrn:old/none": {
+            "rate": 1.0,
+            "n": 37
+          }
+        },
+        "lookalike": {
+          "date": {
+            "rate": 0.0,
+            "n": 67
+          },
+          "member13": {
+            "rate": 1.0,
+            "n": 54
+          },
+          "order": {
+            "rate": 1.0,
+            "n": 58
+          },
+          "order16": {
+            "rate": 1.0,
+            "n": 61
+          },
+          "price": {
+            "rate": 0.0,
+            "n": 72
+          },
+          "rep": {
+            "rate": 0.0,
+            "n": 70
+          },
+          "time": {
+            "rate": 0.0,
+            "n": 74
+          },
+          "tracking": {
+            "rate": 1.0,
+            "n": 52
+          },
+          "version": {
+            "rate": 0.0,
+            "n": 75
+          },
+          "zip": {
+            "rate": 0.0,
+            "n": 63
+          }
+        },
+        "ms_per_text": 0.0138
+      }
+    ]
+  }
+}
