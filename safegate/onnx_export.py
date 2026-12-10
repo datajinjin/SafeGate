@@ -7,6 +7,10 @@ The LoRA adapter is merged into the base weights before export (TransformerDetec
 graph is a plain RoBERTa classifier. int8 uses onnxruntime dynamic quantization: weights of the MatMul layers are
 stored as int8, activations are quantized on the fly. No calibration data is needed.
 
+Weights are quantized per channel (one scale per output column) rather than per tensor. Measured on validation over
+3 seeds: per channel keeps PR-AUC within 0.0005 of PyTorch (per tensor: 0.0016), halves the mean score difference
+(0.014 vs 0.027) and flips 10-11 decisions at the PyTorch threshold instead of 18-20, for about 1 ms more per text.
+
 --compare scores the validation split with PyTorch, ONNX fp32 and ONNX int8 and writes eval/onnx/<run>.json:
 agreement with PyTorch scores, PR-AUC, recall/FPR at the PyTorch fpr@5% threshold (the gateway keeps its threshold),
 the threshold re-chosen on validation for each backend, single-text latency (same method as safegate.evaluate)
@@ -31,7 +35,6 @@ def onnx_dir(checkpoint: Path) -> Path:
 def export(checkpoint: Path) -> dict[str, Path]:
     """Write fp32.onnx and int8.onnx next to the checkpoint; returns their paths."""
     import torch
-    from onnxruntime.quantization import QuantType, quantize_dynamic
 
     from safegate.train import TransformerDetector
 
@@ -55,10 +58,16 @@ def export(checkpoint: Path) -> dict[str, Path]:
                       opset_version=OPSET, dynamo=False,
                       dynamic_axes={"input_ids": {0: "batch", 1: "seq"}, "attention_mask": {0: "batch", 1: "seq"},
                                     "logits": {0: "batch"}})
-    quantize_dynamic(str(fp32), str(int8), weight_type=QuantType.QInt8)
+    quantize(fp32, int8)
     (out / "safegate_config.json").write_text((Path(checkpoint) / "safegate_config.json").read_text())
     det.tokenizer.save_pretrained(out)
     return {"fp32": fp32, "int8": int8}
+
+
+def quantize(fp32: Path, int8: Path) -> None:
+    from onnxruntime.quantization import QuantType, quantize_dynamic
+
+    quantize_dynamic(str(fp32), str(int8), weight_type=QuantType.QInt8, per_channel=True)
 
 
 class OnnxDetector:
