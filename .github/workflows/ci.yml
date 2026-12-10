@@ -26,5 +26,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[ml,train,onnx,dev]"
+      - run: pip install -e ".[ml,train,onnx,serve,dev]"
       - run: python -m pytest -v tests/test_train.py tests/test_onnx.py
