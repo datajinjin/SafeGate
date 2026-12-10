@@ -4,7 +4,7 @@ LLM 앱 앞단에서 **프롬프트 인젝션·탈옥을 막고 개인정보를 
 핵심은 직접 학습한 작은 한국어 분류기(klue/roberta + LoRA)이고, 키워드 규칙·고전 ML·LLM 판정기·공개 가드 모델과
 **정확도, 지연 시간, 비용**을 숫자로 비교합니다.
 
-> 🚧 진행 중: 8단계(게이트웨이 API)까지 완료. 결과: [docs/eval-log.md](docs/eval-log.md). 설계: [docs/design.md](docs/design.md), 데이터 점검: [docs/data-quality.md](docs/data-quality.md)
+> 🚧 진행 중: 9단계(ONNX 변환, int8 양자화)까지 완료. 결과: [docs/eval-log.md](docs/eval-log.md). 설계: [docs/design.md](docs/design.md), 데이터 점검: [docs/data-quality.md](docs/data-quality.md)
 
 ## 실행
 
@@ -17,6 +17,7 @@ python -m safegate.train --seed 13 --greeting-aug match   # LoRA 학습 (CPU 4�
 python -m safegate.evaluate --checkpoint models/lora-small-greet31-s13
 make test
 make serve           # 게이트웨이 API (http://localhost:8000/docs)
+make onnx && make serve-onnx   # int8 ONNX 모델로 서빙 (torch 없이 onnxruntime만)
 ```
 
 ## 데이터 출처
@@ -125,5 +126,17 @@ curl -s localhost:8000/v1/check -H 'content-type: application/json' \
 
 측정하다가 정규화(NFKC)가 데이터의 중국어 문장부호까지 바꿔서 정상 오탐률을 4.9% → 5.6%로 올린 것을 발견했고,
 NFKC를 글자·숫자에만 적용하도록 고쳤습니다 (시드 3개 모두 오탐 4.9%로 복귀, 전각 변형 복원은 그대로).
+
+## ONNX 변환과 int8 양자화
+
+분류 모델을 ONNX로 바꾸고 가중치를 8비트(채널별 동적 양자화)로 줄였습니다. 서빙에는 torch가 필요 없습니다.
+
+| 시드 3개 | 크기 | 1건 지연 p50 | PR-AUC | 재현율 @오탐 5% |
+|---|---:|---:|---:|---:|
+| PyTorch | 260 MB | 27~34 ms | 0.9786 | 90.5% |
+| **ONNX int8** | **66 MB** | **7~10 ms** | 0.9781 | 90.3% |
+
+게이트웨이에 올리면 왕복 p50이 약 38 ms에서 11 ms로 줄고, 처리량은 동시 1개 기준 17 → 38 요청/초로 늘었습니다.
+int8은 점수가 조금씩 움직여서, PyTorch 임계값을 그대로 쓰면 오탐이 4.9% → 최대 5.8%로 오릅니다. 임계값은 int8 모델로 다시 정했습니다.
 
 자세한 기록: [docs/eval-log.md](docs/eval-log.md)

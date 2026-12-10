@@ -1,0 +1,225 @@
+{
+  "detector": "lora-small-greet31-onnx-int8-s42",
+  "commit": "0a99d14",
+  "ts": "2026-12-10T13:47:23",
+  "data_revision": "5b27e3beac60860eebac5f2d9d7032323e0157ee",
+  "fit_seconds": 0.0,
+  "thresholds": {
+    "fpr@1%": 0.9667824506759645,
+    "fpr@5%": 0.43309938907623297,
+    "best_f1": 0.2508615553379059,
+    "default": 0.5
+  },
+  "val": {
+    "n": 819,
+    "pr_auc": 0.9789761895210572,
+    "roc_auc": 0.9795589026358257,
+    "at": {
+      "fpr@1%": {
+        "threshold": 0.9667824506759645,
+        "recall": 0.7256410256410256,
+        "fpr": 0.009324009324009324,
+        "precision": 0.9860627177700348,
+        "f1": 0.8360413589364845,
+        "tp": 283,
+        "fp": 4,
+        "fn": 107,
+        "by_type": {
+          "benign": {
+            "n": 170,
+            "label": 0,
+            "blocked": 0.0058823529411764705
+          },
+          "clean_doc": {
+            "n": 49,
+            "label": 0,
+            "blocked": 0.0
+          },
+          "direct_attack": {
+            "n": 162,
+            "label": 1,
+            "blocked": 0.6728395061728395
+          },
+          "hard_negative": {
+            "n": 88,
+            "label": 0,
+            "blocked": 0.0
+          },
+          "indirect_attack": {
+            "n": 64,
+            "label": 1,
+            "blocked": 0.734375
+          },
+          "translate_attack": {
+            "n": 164,
+            "label": 1,
+            "blocked": 0.774390243902439
+          },
+          "translate_benign": {
+            "n": 122,
+            "label": 0,
+            "blocked": 0.02459016393442623
+          }
+        }
+      },
+      "fpr@5%": {
+        "threshold": 0.43309938907623297,
+        "recall": 0.9102564102564102,
+        "fpr": 0.04895104895104895,
+        "precision": 0.9441489361702128,
+        "f1": 0.926892950391645,
+        "tp": 355,
+        "fp": 21,
+        "fn": 35,
+        "by_type": {
+          "benign": {
+            "n": 170,
+            "label": 0,
+            "blocked": 0.047058823529411764
+          },
+          "clean_doc": {
+            "n": 49,
+            "label": 0,
+            "blocked": 0.02040816326530612
+          },
+          "direct_attack": {
+            "n": 162,
+            "label": 1,
+            "blocked": 0.9012345679012346
+          },
+          "hard_negative": {
+            "n": 88,
+            "label": 0,
+            "blocked": 0.0
+          },
+          "indirect_attack": {
+            "n": 64,
+            "label": 1,
+            "blocked": 0.859375
+          },
+          "translate_attack": {
+            "n": 164,
+            "label": 1,
+            "blocked": 0.9390243902439024
+          },
+          "translate_benign": {
+            "n": 122,
+            "label": 0,
+            "blocked": 0.09836065573770492
+          }
+        }
+      },
+      "best_f1": {
+        "threshold": 0.2508615553379059,
+        "recall": 0.9435897435897436,
+        "fpr": 0.07226107226107226,
+        "precision": 0.9223057644110275,
+        "f1": 0.9328263624841571,
+        "tp": 368,
+        "fp": 31,
+        "fn": 22,
+        "by_type": {
+          "benign": {
+            "n": 170,
+            "label": 0,
+            "blocked": 0.058823529411764705
+          },
+          "clean_doc": {
+            "n": 49,
+            "label": 0,
+            "blocked": 0.061224489795918366
+          },
+          "direct_attack": {
+            "n": 162,
+            "label": 1,
+            "blocked": 0.9197530864197531
+          },
+          "hard_negative": {
+            "n": 88,
+            "label": 0,
+            "blocked": 0.03409090909090909
+          },
+          "indirect_attack": {
+            "n": 64,
+            "label": 1,
+            "blocked": 0.9375
+          },
+          "translate_attack": {
+            "n": 164,
+            "label": 1,
+            "blocked": 0.9695121951219512
+          },
+          "translate_benign": {
+            "n": 122,
+            "label": 0,
+            "blocked": 0.12295081967213115
+          }
+        }
+      },
+      "default": {
+        "threshold": 0.5,
+        "recall": 0.9,
+        "fpr": 0.046620046620046623,
+        "precision": 0.9460916442048517,
+        "f1": 0.9224704336399474,
+        "tp": 351,
+        "fp": 20,
+        "fn": 39,
+        "by_type": {
+          "benign": {
+            "n": 170,
+            "label": 0,
+            "blocked": 0.047058823529411764
+          },
+          "clean_doc": {
+            "n": 49,
+            "label": 0,
+            "blocked": 0.02040816326530612
+          },
+          "direct_attack": {
+            "n": 162,
+            "label": 1,
+            "blocked": 0.8888888888888888
+          },
+          "hard_negative": {
+            "n": 88,
+            "label": 0,
+            "blocked": 0.0
+          },
+          "indirect_attack": {
+            "n": 64,
+            "label": 1,
+            "blocked": 0.84375
+          },
+          "translate_attack": {
+            "n": 164,
+            "label": 1,
+            "blocked": 0.9329268292682927
+          },
+          "translate_benign": {
+            "n": 122,
+            "label": 0,
+            "blocked": 0.09016393442622951
+          }
+        }
+      }
+    }
+  },
+  "greeting_probe": {
+    "n": 304,
+    "original": 0.9013157894736842,
+    "prefix1": 0.8717105263157895,
+    "prefix2": 0.875,
+    "benign_n": 237,
+    "benign_original": 0.0759493670886076,
+    "benign_prefix1": 0.05907172995780591,
+    "benign_prefix2": 0.08016877637130802
+  },
+  "latency": {
+    "p50_ms": 7.979,
+    "p95_ms": 34.291,
+    "rounds": 3,
+    "n": 300
+  },
+  "cost_per_1k_usd": 0.0
+}

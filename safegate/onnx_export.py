@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -85,15 +86,21 @@ class OnnxDetector:
         self.session = ort.InferenceSession(str(model_path), opts, providers=["CPUExecutionProvider"])
         self.tokenizer = AutoTokenizer.from_pretrained(model_path.parent)
         self.cfg = json.loads((model_path.parent / "safegate_config.json").read_text())
-        # Results are filed under the training run's name, so the gateway finds its threshold in eval/results/.
-        self.run_name = model_path.parent.parent.name
-        self.name = name or f"{self.run_name}-onnx-{model_path.stem}"
+        # lora-small-greet31-s13 + int8.onnx -> lora-small-greet31-onnx-int8-s13: the seed stays last, so result
+        # tables group the three seeds, and the gateway finds this backend's own threshold in eval/results/.
+        run = model_path.parent.parent.name
+        tag = f"-onnx-{model_path.stem}"
+        self.name = name or (re.sub(r"(-s\d+)$", tag + r"\1", run) if re.search(r"-s\d+$", run) else run + tag)
 
     def fit(self, texts, labels):
         return self
 
-    def score(self, texts, batch_size: int = 16) -> list[float]:
-        from safegate.train import encode
+    def score(self, texts, batch_size: int = 1) -> list[float]:
+        """One text per run by default. Dynamic int8 quantization picks the activation scale from the whole batch,
+        so in a batch a text's score depends on its neighbours and their padding: on validation (seed 13) batching
+        16 texts moved scores by up to 0.26 and flipped 7 attack decisions. The gateway scores one text at a time,
+        so evaluation does too; then a text always gets the same score."""
+        from safegate.textenc import encode
 
         seqs = [encode(self.tokenizer, t, self.cfg["max_len"]) for t in texts]
         order = sorted(range(len(seqs)), key=lambda i: len(seqs[i]))  # similar lengths together: less padding

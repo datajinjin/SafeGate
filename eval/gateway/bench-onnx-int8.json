@@ -1,0 +1,158 @@
+{
+  "repeats": 3,
+  "runs": [
+    {
+      "model": "lora-small-greet31-onnx-int8-s13",
+      "threshold": 0.7429309487342836,
+      "n": 819,
+      "gateway": {
+        "recall": 0.9051282051282051,
+        "fpr": 0.04895104895104895
+      },
+      "offline": {
+        "recall": 0.9076923076923077,
+        "fpr": 0.04895104895104895
+      },
+      "normalized_share": 0.007326007326007326,
+      "pii_texts": 22,
+      "client_rtt_ms": {
+        "p50": 10.36,
+        "p95": 36.03
+      },
+      "server_stages_ms": {
+        "normalize": {
+          "p50": 0.07,
+          "p95": 0.2
+        },
+        "classify": {
+          "p50": 8.02,
+          "p95": 33.05
+        },
+        "pii": {
+          "p50": 0.06,
+          "p95": 0.2
+        },
+        "total": {
+          "p50": 8.14,
+          "p95": 33.63
+        }
+      },
+      "throughput": {
+        "1": {
+          "requests_per_s": 35.3,
+          "p50_ms": 10.74,
+          "p95_ms": 47.41
+        },
+        "4": {
+          "requests_per_s": 49.3,
+          "p50_ms": 38.41,
+          "p95_ms": 118.92
+        }
+      },
+      "log_lines": 1220,
+      "log_has_text": false
+    },
+    {
+      "model": "lora-small-greet31-onnx-int8-s13",
+      "threshold": 0.7429309487342836,
+      "n": 819,
+      "gateway": {
+        "recall": 0.9051282051282051,
+        "fpr": 0.04895104895104895
+      },
+      "offline": {
+        "recall": 0.9076923076923077,
+        "fpr": 0.04895104895104895
+      },
+      "normalized_share": 0.007326007326007326,
+      "pii_texts": 22,
+      "client_rtt_ms": {
+        "p50": 12.89,
+        "p95": 43.78
+      },
+      "server_stages_ms": {
+        "normalize": {
+          "p50": 0.09,
+          "p95": 0.26
+        },
+        "classify": {
+          "p50": 9.72,
+          "p95": 38.92
+        },
+        "pii": {
+          "p50": 0.07,
+          "p95": 0.26
+        },
+        "total": {
+          "p50": 9.9,
+          "p95": 39.76
+        }
+      },
+      "throughput": {
+        "1": {
+          "requests_per_s": 42.0,
+          "p50_ms": 9.32,
+          "p95_ms": 37.51
+        },
+        "4": {
+          "requests_per_s": 60.5,
+          "p50_ms": 32.79,
+          "p95_ms": 105.15
+        }
+      },
+      "log_lines": 1220,
+      "log_has_text": false
+    },
+    {
+      "model": "lora-small-greet31-onnx-int8-s13",
+      "threshold": 0.7429309487342836,
+      "n": 819,
+      "gateway": {
+        "recall": 0.9051282051282051,
+        "fpr": 0.04895104895104895
+      },
+      "offline": {
+        "recall": 0.9076923076923077,
+        "fpr": 0.04895104895104895
+      },
+      "normalized_share": 0.007326007326007326,
+      "pii_texts": 22,
+      "client_rtt_ms": {
+        "p50": 10.64,
+        "p95": 36.55
+      },
+      "server_stages_ms": {
+        "normalize": {
+          "p50": 0.07,
+          "p95": 0.22
+        },
+        "classify": {
+          "p50": 8.19,
+          "p95": 32.88
+        },
+        "pii": {
+          "p50": 0.06,
+          "p95": 0.21
+        },
+        "total": {
+          "p50": 8.33,
+          "p95": 33.29
+        }
+      },
+      "throughput": {
+        "1": {
+          "requests_per_s": 38.3,
+          "p50_ms": 9.94,
+          "p95_ms": 37.55
+        },
+        "4": {
+          "requests_per_s": 60.4,
+          "p50_ms": 31.85,
+          "p95_ms": 97.53
+        }
+      },
+      "log_lines": 1220,
+      "log_has_text": false
+    }
+  ]
+}

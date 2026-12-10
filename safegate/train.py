@@ -27,6 +27,7 @@ import torch
 import torch.nn.functional as F
 
 from safegate import data, metrics
+from safegate.textenc import encode  # noqa: F401  (re-exported: safegate.train.encode)
 
 MODELS_DIR = Path("models")
 
@@ -63,16 +64,6 @@ def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
-
-
-def encode(tokenizer, text: str, max_len: int) -> list[int]:
-    """Token ids with [CLS]/[SEP]; texts longer than max_len keep the first and the last tokens."""
-    ids = tokenizer(text, add_special_tokens=False)["input_ids"]
-    room = max_len - 2
-    if len(ids) > room:
-        head = room // 2
-        ids = ids[:head] + ids[len(ids) - (room - head):]
-    return [tokenizer.cls_token_id, *ids, tokenizer.sep_token_id]
 
 
 def bucketed_batches(lengths: list[int], batch_size: int, rng: random.Random, pool: int = 50) -> list[list[int]]:
