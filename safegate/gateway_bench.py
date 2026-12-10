@@ -1,6 +1,7 @@
 """End-to-end check of the running gateway: a real uvicorn server, the real model, real HTTP calls.
 
-    python -m safegate.gateway_bench --checkpoint models/lora-small-greet31-s13
+    python -m safegate.gateway_bench --checkpoint models/lora-small-greet31-s13        # -> eval/gateway/bench.json
+    python -m safegate.gateway_bench --onnx models/lora-small-greet31-s13/onnx/int8.onnx  # -> bench-onnx-int8.json
 
 1. Sends every validation text once, one at a time, and compares the gateway's block decisions with the offline
    evaluation (eval/results/<model>.json, same fpr@5% threshold). They should match closely; the gateway scores the
@@ -40,8 +41,11 @@ def _pct(values: list[float], q: float) -> float:
     return round(v[int(q * (len(v) - 1))], 2)
 
 
-def start_server(checkpoint: Path, port: int, log_path: Path) -> subprocess.Popen:
-    env = {**os.environ, "SAFEGATE_CHECKPOINT": str(checkpoint), "SAFEGATE_LOG": str(log_path)}
+def start_server(model: Path, port: int, log_path: Path) -> subprocess.Popen:
+    """model: a checkpoint directory (PyTorch) or an exported .onnx file (onnxruntime)."""
+    key = "SAFEGATE_ONNX" if model.suffix == ".onnx" else "SAFEGATE_CHECKPOINT"
+    env = {k: v for k, v in os.environ.items() if k not in ("SAFEGATE_ONNX", "SAFEGATE_CHECKPOINT")}
+    env.update({key: str(model), "SAFEGATE_LOG": str(log_path)})
     proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "safegate.gateway:app", "--port", str(port),
                              "--log-level", "warning"], env=env)
     for _ in range(600):
@@ -120,14 +124,16 @@ def run(checkpoint: Path, concurrency: tuple[int, ...] = (1, 4), throughput_n: i
 def main() -> None:
     p = argparse.ArgumentParser(description="End-to-end gateway benchmark")
     p.add_argument("--checkpoint", type=Path, default=Path("models/lora-small-greet31-s13"))
+    p.add_argument("--onnx", type=Path, help="serve this exported model instead of the checkpoint")
     p.add_argument("--repeats", type=int, default=3, help="whole runs; latency varies between runs on a shared CPU")
     a = p.parse_args()
     result = {"repeats": a.repeats, "runs": []}
     for _ in range(a.repeats):
-        result["runs"].append(run(a.checkpoint))
+        result["runs"].append(run(a.onnx or a.checkpoint))
         print(json.dumps(result["runs"][-1]))
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    out = OUT.with_name(f"bench-onnx-{a.onnx.stem}.json") if a.onnx else OUT
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

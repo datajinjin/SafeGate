@@ -14,6 +14,8 @@ ml = ["scikit-learn==1.9.1"]
 # Model training and inference. Install torch from the CPU index first: make install-train
 train = ["torch==2.15.0", "transformers==5.26.0", "peft==0.22.0", "safetensors"]
 serve = ["fastapi==0.165.1", "uvicorn==0.55.0"]
+# ONNX export (needs torch) and onnxruntime inference
+onnx = ["onnx==1.23.2", "onnxruntime==1.29.0", "onnxscript==0.7.2"]
 dev = ["pytest==8.2.2", "ruff==0.5.5", "httpx==0.29.0"]
 
 [tool.setuptools.packages.find]

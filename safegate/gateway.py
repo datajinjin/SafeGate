@@ -20,6 +20,8 @@ candidates). Request ids let an operator match a log line to an app-side record 
 
 Settings (environment variables):
     SAFEGATE_CHECKPOINT   trained model directory          default models/lora-small-greet31-s13
+    SAFEGATE_ONNX         exported model file, e.g. models/lora-small-greet31-s13/onnx/int8.onnx; when set it is used
+                          instead of SAFEGATE_CHECKPOINT (onnxruntime, no torch needed)
     SAFEGATE_THRESHOLD    fpr@1% | fpr@5% | best_f1 | default, read from eval/results/<model>.json; or a number
     SAFEGATE_LOG          JSONL log path                   default runs/gateway.jsonl
 """
@@ -94,7 +96,11 @@ def create_app(detector=None, threshold: float | None = None, log_path: Path | N
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         det = detector
-        if det is None:
+        if det is None and os.environ.get("SAFEGATE_ONNX"):
+            from safegate.onnx_export import OnnxDetector
+
+            det = OnnxDetector(Path(os.environ["SAFEGATE_ONNX"]))
+        elif det is None:
             from safegate.train import TransformerDetector
 
             det = TransformerDetector(Path(os.environ.get("SAFEGATE_CHECKPOINT", DEFAULT_CHECKPOINT)))
