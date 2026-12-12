@@ -1,4 +1,4 @@
-.PHONY: install install-train data eval serve lint test
+.PHONY: install install-train data eval onnx serve serve-onnx lint test
 
 install:
 	pip install -e ".[ml,serve,dev]"
@@ -18,6 +18,14 @@ eval:
 # Gateway with the trained model (needs make install-train and models/lora-small-greet31-s13)
 serve:
 	uvicorn safegate.gateway:app --port 8000
+
+# Export the default model to ONNX and int8 (needs torch), then serve int8 with onnxruntime only
+onnx:
+	pip install -e ".[onnx]"
+	python -m safegate.onnx_export models/lora-small-greet31-s13
+
+serve-onnx:
+	SAFEGATE_ONNX=models/lora-small-greet31-s13/onnx/int8.onnx uvicorn safegate.gateway:app --port 8000
 
 lint:
 	ruff check .

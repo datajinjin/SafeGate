@@ -18,7 +18,7 @@ jobs:
       - run: python -m pytest -v
 
   train-loop:
-    name: training loop tests (CPU torch, tiny random model, no downloads)
+    name: training loop and ONNX export tests (CPU torch, tiny random model, no downloads)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,5 +26,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[ml,train,dev]"
-      - run: python -m pytest -v tests/test_train.py
+      - run: pip install -e ".[ml,train,onnx,serve,dev]"
+      - run: python -m pytest -v tests/test_train.py tests/test_onnx.py
