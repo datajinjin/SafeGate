@@ -70,7 +70,8 @@ def _commit() -> str:
         return "unknown"
 
 
-def run(name: str, detector=None, final_test: bool = False, data_dir: Path = data.PROCESSED_DIR) -> dict:
+def run(name: str, detector=None, final_test: bool = False, data_dir: Path = data.PROCESSED_DIR,
+        scores_dir: Path = TEST_SCORES_DIR) -> dict:
     train = data.load_split("train", data_dir)
     val = data.load_split("val", data_dir)
     detector = detector or DETECTORS[name]()
@@ -106,8 +107,8 @@ def run(name: str, detector=None, final_test: bool = False, data_dir: Path = dat
         test = data.load_split("test", data_dir, sealed_ok=True)
         y_test, s_test, t_test = scored(test)
         result["test"] = metrics.evaluate(y_test, s_test, t_test, thresholds)
-        TEST_SCORES_DIR.mkdir(parents=True, exist_ok=True)
-        (TEST_SCORES_DIR / f"{name}.json").write_text(json.dumps(
+        scores_dir.mkdir(parents=True, exist_ok=True)
+        (scores_dir / f"{name}.json").write_text(json.dumps(
             {"detector": name, "ids": [r["id"] for r in test], "labels": y_test, "types": t_test,
              "scores": [round(float(x), 6) for x in s_test]}) + "\n", encoding="utf-8")
     if hasattr(detector, "top_features"):

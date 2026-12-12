@@ -28,7 +28,8 @@ def test_run_uses_val_only_unless_final(tmp_path):
     assert r["val"]["at"]["default"]["recall"] == 1.0 and r["val"]["at"]["default"]["fpr"] == 0.5
     assert r["greeting_probe"]["n"] == 2
     assert r["latency"]["rounds"] == evaluate.LATENCY_ROUNDS
-    final = evaluate.run("rules", RuleDetector(), final_test=True, data_dir=tmp_path)
+    final = evaluate.run("rules", RuleDetector(), final_test=True, data_dir=tmp_path, scores_dir=tmp_path / "scores")
+    assert (tmp_path / "scores" / "rules.json").exists()
     assert final["test"]["n"] == 1
 
 
