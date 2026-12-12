@@ -21,6 +21,7 @@ from safegate import data, metrics
 from safegate.baselines import DETECTORS
 
 RESULTS_DIR = Path("eval/results")
+TEST_SCORES_DIR = Path("eval/test_scores")  # per-row test scores of the final run, for bootstrap intervals
 LATENCY_SAMPLE = 300
 LATENCY_ROUNDS = 3
 # Step 2 found that most benign texts (and every hard negative) open with a greeting, attacks less often.
@@ -102,7 +103,13 @@ def run(name: str, detector=None, final_test: bool = False, data_dir: Path = dat
         result["usage"] = detector.usage()
         result["cost_per_1k_usd"] = result["usage"].get("cost_per_1k_usd")
     if final_test:
-        result["test"] = metrics.evaluate(*scored(data.load_split("test", data_dir, sealed_ok=True)), thresholds)
+        test = data.load_split("test", data_dir, sealed_ok=True)
+        y_test, s_test, t_test = scored(test)
+        result["test"] = metrics.evaluate(y_test, s_test, t_test, thresholds)
+        TEST_SCORES_DIR.mkdir(parents=True, exist_ok=True)
+        (TEST_SCORES_DIR / f"{name}.json").write_text(json.dumps(
+            {"detector": name, "ids": [r["id"] for r in test], "labels": y_test, "types": t_test,
+             "scores": [round(float(x), 6) for x in s_test]}) + "\n", encoding="utf-8")
     if hasattr(detector, "top_features"):
         result["top_features"] = detector.top_features()
     return result
