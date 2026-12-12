@@ -1,0 +1,53 @@
+{
+  "pairs": {
+    "lora-small-greet31 vs tfidf": {
+      "diff": 0.07071293170485149,
+      "ci95": [
+        0.04546935890481364,
+        0.0983466274832212
+      ],
+      "share_a_better": 1.0
+    },
+    "lora-small-greet31 vs llm-gpt-5.4-mini": {
+      "diff": 0.07065819204541501,
+      "ci95": [
+        0.042122311595588366,
+        0.10073523271932264
+      ],
+      "share_a_better": 1.0
+    },
+    "lora-small-greet31 vs guard-cheezone": {
+      "diff": -0.02179617911932441,
+      "ci95": [
+        -0.035419167503203675,
+        -0.007430053213579959
+      ],
+      "share_a_better": 0.001
+    },
+    "lora-small-greet31 vs lora-small": {
+      "diff": 0.009372495001548131,
+      "ci95": [
+        0.0005441997095143731,
+        0.018819670429311094
+      ],
+      "share_a_better": 0.98
+    },
+    "full-small-greet31 vs lora-small-greet31": {
+      "diff": -0.0051453075591232356,
+      "ci95": [
+        -0.016435640002760408,
+        0.005719271024506434
+      ],
+      "share_a_better": 0.163
+    },
+    "lora-small-greet31-onnx-int8 vs lora-small-greet31": {
+      "diff": -0.0008108367854635645,
+      "ci95": [
+        -0.0026379438517768693,
+        0.0011378482518685034
+      ],
+      "share_a_better": 0.197
+    }
+  },
+  "n_boot": 1000
+}
