@@ -1,4 +1,4 @@
-.PHONY: install install-train data eval onnx serve serve-onnx lint test
+.PHONY: install install-train data eval onnx serve serve-torch docker lint test
 
 install:
 	pip install -e ".[ml,serve,dev]"
@@ -15,17 +15,23 @@ data:
 eval:
 	python -m safegate.evaluate rules length tfidf --table
 
-# Gateway with the trained model (needs make install-train and models/lora-small-greet31-s13)
-serve:
-	uvicorn safegate.gateway:app --port 8000
-
-# Export the default model to ONNX and int8 (needs torch), then serve int8 with onnxruntime only
+# Export the trained model to ONNX and int8 (needs torch and models/lora-small-greet31-s13)
 onnx:
 	pip install -e ".[onnx]"
 	python -m safegate.onnx_export models/lora-small-greet31-s13
 
-serve-onnx:
-	SAFEGATE_ONNX=models/lora-small-greet31-s13/onnx/int8.onnx uvicorn safegate.gateway:app --port 8000
+# Gateway with the int8 model (the final choice; onnxruntime only). Run make onnx first.
+serve:
+	uvicorn safegate.gateway:app --port 8000
+
+# Gateway with the PyTorch checkpoint instead
+serve-torch:
+	SAFEGATE_ONNX= uvicorn safegate.gateway:app --port 8000
+
+# Container with the int8 model mounted read-only (see Dockerfile)
+docker:
+	docker build -t safegate .
+	docker run --rm -p 8000:8000 -v $(PWD)/models:/app/models:ro safegate
 
 lint:
 	ruff check .

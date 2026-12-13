@@ -43,9 +43,10 @@ def _pct(values: list[float], q: float) -> float:
 
 def start_server(model: Path, port: int, log_path: Path) -> subprocess.Popen:
     """model: a checkpoint directory (PyTorch) or an exported .onnx file (onnxruntime)."""
-    key = "SAFEGATE_ONNX" if model.suffix == ".onnx" else "SAFEGATE_CHECKPOINT"
-    env = {k: v for k, v in os.environ.items() if k not in ("SAFEGATE_ONNX", "SAFEGATE_CHECKPOINT")}
-    env.update({key: str(model), "SAFEGATE_LOG": str(log_path)})
+    onnx = model.suffix == ".onnx"
+    env = {**os.environ, "SAFEGATE_LOG": str(log_path),
+           "SAFEGATE_ONNX": str(model) if onnx else "",  # empty: the PyTorch checkpoint below
+           "SAFEGATE_CHECKPOINT": "" if onnx else str(model)}
     proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "safegate.gateway:app", "--port", str(port),
                              "--log-level", "warning"], env=env)
     for _ in range(600):
