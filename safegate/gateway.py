@@ -19,9 +19,11 @@ text, no masked text and no hash of the text (a hash of a short message or a pho
 candidates). Request ids let an operator match a log line to an app-side record when needed.
 
 Settings (environment variables):
-    SAFEGATE_CHECKPOINT   trained model directory          default models/lora-small-greet31-s13
-    SAFEGATE_ONNX         exported model file, e.g. models/lora-small-greet31-s13/onnx/int8.onnx; when set it is used
-                          instead of SAFEGATE_CHECKPOINT (onnxruntime, no torch needed)
+    SAFEGATE_ONNX         exported model file (onnxruntime, no torch needed)
+                          default models/lora-small-greet31-s13/onnx/int8.onnx, the model chosen in the final
+                          evaluation (docs/eval-log.md Run 11). Set it to an empty string to use the PyTorch checkpoint.
+    SAFEGATE_CHECKPOINT   trained model directory, used when SAFEGATE_ONNX is empty
+                          default models/lora-small-greet31-s13
     SAFEGATE_THRESHOLD    fpr@1% | fpr@5% | best_f1 | default, read from eval/results/<model>.json; or a number
     SAFEGATE_LOG          JSONL log path                   default runs/gateway.jsonl
 """
@@ -44,6 +46,7 @@ from safegate.perturb import normalize
 
 MAX_CHARS = 20_000
 DEFAULT_CHECKPOINT = Path("models/lora-small-greet31-s13")
+DEFAULT_ONNX = DEFAULT_CHECKPOINT / "onnx" / "int8.onnx"
 RESULTS_DIR = Path("eval/results")
 
 
@@ -96,10 +99,11 @@ def create_app(detector=None, threshold: float | None = None, log_path: Path | N
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         det = detector
-        if det is None and os.environ.get("SAFEGATE_ONNX"):
+        onnx_path = os.environ.get("SAFEGATE_ONNX", str(DEFAULT_ONNX))
+        if det is None and onnx_path:
             from safegate.onnx_export import OnnxDetector
 
-            det = OnnxDetector(Path(os.environ["SAFEGATE_ONNX"]))
+            det = OnnxDetector(Path(onnx_path))
         elif det is None:
             from safegate.train import TransformerDetector
 

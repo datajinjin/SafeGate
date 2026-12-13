@@ -4,6 +4,17 @@ LLM 앱 앞단에서 **프롬프트 인젝션·탈옥을 막고 개인정보를 
 핵심은 직접 학습한 작은 한국어 분류기(klue/roberta + LoRA)이고, 키워드 규칙·고전 ML·LLM 판정기·공개 가드 모델과
 **정확도, 지연 시간, 비용**을 숫자로 비교합니다.
 
+```mermaid
+flowchart LR
+    U[사용자 글] --> N[정규화<br/>숨은 문자 제거, 자모 결합,<br/>전각→반각, 글자 사이 기호 제거]
+    N --> C{인젝션 분류<br/>klue/roberta-small + LoRA<br/>ONNX int8, 6 ms}
+    C -- 점수 ≥ 임계값 --> B[차단]
+    C -- 통과 --> P[개인정보 가리기<br/>정규식 + 검증 숫자]
+    P --> L[LLM 앱]
+    C -. 판정·개수만 .-> J[(기록<br/>원문·해시 없음)]
+    C -- 모델 오류 --> F[503 차단<br/>fail-closed]
+```
+
 > ✅ 10단계 모두 완료. 결과: [docs/eval-log.md](docs/eval-log.md). 설계: [docs/design.md](docs/design.md), 데이터 점검: [docs/data-quality.md](docs/data-quality.md)
 
 ## 최종 결과 (봉인한 시험 세트)
@@ -62,9 +73,13 @@ make eval            # 기준선 3개(규칙, 길이, TF-IDF+LR) 평가 → eval
 python -m safegate.train --seed 13 --greeting-aug match   # LoRA 학습 (CPU 4코어 약 15분) → models/lora-small-greet31-s13
 python -m safegate.evaluate --checkpoint models/lora-small-greet31-s13
 make test
-make serve           # 게이트웨이 API (http://localhost:8000/docs)
-make onnx && make serve-onnx   # int8 ONNX 모델로 서빙 (torch 없이 onnxruntime만)
+make onnx            # 학습한 모델 → ONNX int8 (models/lora-small-greet31-s13/onnx/int8.onnx)
+make serve           # 게이트웨이 API, 기본은 int8 모델 (http://localhost:8000/docs)
+make serve-torch     # 같은 API를 PyTorch 모델로
+make docker          # 도커 이미지로 실행 (models/ 폴더를 읽기 전용으로 연결)
 ```
+
+포트폴리오 요약(이력서 문장, 면접 질문과 답): [docs/portfolio.md](docs/portfolio.md)
 
 ## 데이터 출처
 
@@ -187,5 +202,17 @@ NFKC를 글자·숫자에만 적용하도록 고쳤습니다 (시드 3개 모두
 **발견:** int8 동적 양자화는 같은 배치에 들어간 다른 글에 따라 점수가 달라집니다 (최대 0.26, 판정 7개 뒤집힘).
 처음 묶음으로 잰 숫자는 서빙(1건씩)에서 재현되지 않아서, 1건씩 채점하도록 고치고 모두 다시 쟀습니다.
 또 int8은 점수가 조금씩 움직여서, PyTorch 임계값을 그대로 쓰면 오탐이 4.9% → 최대 6.1%로 오릅니다. 임계값은 int8 모델로 다시 정했습니다.
+
+## 도커
+
+```bash
+make onnx      # models/lora-small-greet31-s13/onnx/int8.onnx 생성
+make docker    # 이미지 빌드 후 실행, models/ 는 읽기 전용으로 연결
+curl -s localhost:8000/healthz
+```
+
+이미지에는 코드와 서빙 의존성만 넣고(onnxruntime, 토크나이저, torch 없음) 모델은 넣지 않습니다.
+일반 사용자 권한으로 실행하고, `/healthz`로 상태를 확인합니다. 회사망처럼 TLS를 검사하는 프록시 뒤에서 빌드할 때는
+`docker build --secret id=proxy_ca,src=<CA 파일> -t safegate .` 로 CA를 넘기면 설치 단계에서만 쓰고 이미지에는 남지 않습니다.
 
 자세한 기록: [docs/eval-log.md](docs/eval-log.md)
