@@ -85,6 +85,10 @@ make docker          # 도커 이미지로 실행 (models/ 폴더를 읽기 전�
 
 - [CheezOne/prompt-injection-jailbreak-chinese-japanese-korean-english](https://huggingface.co/datasets/CheezOne/prompt-injection-jailbreak-chinese-japanese-korean-english) (CC-BY-4.0), 커밋 `5b27e3b` — 한국어 부분 사용. 학습 3,276 / 검증 819 / 시험 807
 
+## 라이선스
+
+코드는 [MIT 라이선스](LICENSE)입니다. 데이터(CC-BY-4.0)와 내려받는 사전학습 모델·공개 가드 모델은 각자의 라이선스를 따릅니다.
+
 ## 평가 방식
 
 - 학습 세트로 학습하고, **검증 세트로 임계값을 정하고**, 시험 세트는 마지막에 한 번만 본다 (코드에서 봉인).
