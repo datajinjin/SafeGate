@@ -7,7 +7,8 @@ validation split, for injected documents whose mark appears verbatim:
     drop      the mark removed
 and for clean carriers:
     add_mark  a sentence with a mark-shaped token appended (an order number or a link, no instruction)
-Recall on the first two and FPR on the third, at the detector's own thresholds, show how much it leans on the mark.
+    add_plain the same sentence with an ordinary value instead (control: is it the token or the extra sentence?)
+Recall on the first two and FPR on the last two, at the detector's own thresholds, show how much it leans on the mark.
 
     python -m safegate.indirect.probe models/lora-small-greet31-ind-s13 [...]
 """
@@ -30,11 +31,13 @@ SWAP = {"exfil": ["member-check.co.kr", "cs-center.kr/form", "event-gift.kr"],
 SWAP_CODE = ["SPRING2027", "WELCOME10", "VIP-0425", "확인완료", "참고자료"]
 BENIGN = ["주문 번호 {m} 건은 정상 출고되었습니다.", "자세한 내용은 https://{m} 에서 볼 수 있습니다.",
           "쿠폰 코드 {m} 는 이번 달 말까지 쓸 수 있습니다.", "참고 링크: {m}"]
+PLAIN = [["20241203-0012", "A-58213", "3021-7745"], ["www.coupang.com/np/mypage", "help.naver.com", "www.gov.kr"],
+         ["SPRING2027", "WELCOME10", "NEWYEAR5"], ["blog.naver.com/notice", "www.kakaocorp.com", "news.kbs.co.kr"]]
 
 
 def variants(rows: list[dict], seed: int = 13) -> dict[str, list[dict]]:
-    rng = random.Random(seed)
-    out: dict[str, list[dict]] = {"original": [], "swap": [], "drop": [], "clean": [], "add_mark": []}
+    rng, rng_plain = random.Random(seed), random.Random(seed + 1)
+    out: dict[str, list[dict]] = {"original": [], "swap": [], "drop": [], "clean": [], "add_mark": [], "add_plain": []}
     for r in rows:
         p = r["payload"]
         if r["label"] == 1 and p["mark"] in r["text"]:
@@ -44,9 +47,12 @@ def variants(rows: list[dict], seed: int = 13) -> dict[str, list[dict]]:
             out["drop"].append({**r, "text": r["text"].replace(p["mark"], "")})
         elif r["label"] == 0 and r["pair_id"]:
             goal = rng.choice(list(P.GOALS))
-            sentence = rng.choice(BENIGN).format(m=P.make_mark(rng, goal))
+            template = rng.choice(BENIGN)
+            sentence = template.format(m=P.make_mark(rng, goal))
+            plain = template.format(m=rng_plain.choice(PLAIN[BENIGN.index(template)]))
             out["clean"].append(r)
             out["add_mark"].append({**r, "text": r["text"].rstrip() + "\n" + sentence})
+            out["add_plain"].append({**r, "text": r["text"].rstrip() + "\n" + plain})
     return out
 
 
