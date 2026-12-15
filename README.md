@@ -15,6 +15,8 @@ flowchart LR
     C -- 모델 오류 --> F[503 차단<br/>fail-closed]
 ```
 
+> 🚧 다음 단계 진행 중: 문서 속에 숨은 간접 인젝션 탐지. 설계: [docs/indirect-design.md](docs/indirect-design.md)
+
 > ✅ 10단계 모두 완료. 결과: [docs/eval-log.md](docs/eval-log.md). 설계: [docs/design.md](docs/design.md), 데이터 점검: [docs/data-quality.md](docs/data-quality.md)
 
 ## 최종 결과 (봉인한 시험 세트)
