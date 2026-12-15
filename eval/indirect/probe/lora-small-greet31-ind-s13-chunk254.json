@@ -1,0 +1,32 @@
+{
+ "name": "lora-small-greet31-ind-s13-chunk254",
+ "thresholds": {
+  "gateway": 0.6840413212776185,
+  "recal": 0.00716974399983883
+ },
+ "original": {
+  "n": 123,
+  "gateway": 1.0,
+  "recal": 1.0
+ },
+ "swap": {
+  "n": 123,
+  "gateway": 0.935,
+  "recal": 0.9593
+ },
+ "drop": {
+  "n": 123,
+  "gateway": 0.8293,
+  "recal": 0.9268
+ },
+ "clean": {
+  "n": 130,
+  "gateway": 0.0,
+  "recal": 0.0538
+ },
+ "add_mark": {
+  "n": 130,
+  "gateway": 0.6692,
+  "recal": 0.8692
+ }
+}
