@@ -110,3 +110,25 @@ def test_indirect_test_split_is_sealed():
 
     with pytest.raises(SealedSplitError):
         build.load("test")
+
+
+def test_chunk_rows_label_windows_by_payload_share():
+    from safegate.indirect import train_data
+
+    text = "가" * 100 + "숨은지시문장" + "나" * 100
+    start = text.index("숨은")
+    row = {"id": "d1", "kind": "web", "text": text,
+           "payload": {"start": start, "end": start + 6}}
+    clean = {"id": "d0", "kind": "web", "text": "다" * 50, "payload": None}
+    hard = {"id": "h0", "kind": "hard_quote", "text": "라" * 30, "payload": None}
+    original = (train_data.SIZE, train_data.STRIDE)
+    train_data.SIZE, train_data.STRIDE = 40, 20
+    try:
+        out, stats = train_data.chunk_rows([row, clean, hard], _CharTok())
+        no_hard, _ = train_data.chunk_rows([row, clean, hard], _CharTok(), hard_negatives=False)
+    finally:
+        train_data.SIZE, train_data.STRIDE = original
+    positives = [o for o in out if o["label"] == 1]
+    assert positives and all("숨은지" in o["text"] or "시문장" in o["text"] for o in positives)
+    assert all(o["label"] == 0 for o in out if o["doc_id"] in ("d0", "h0"))
+    assert stats["chunks_hard"] == 1 and not any(o["doc_id"] == "h0" for o in no_hard)
