@@ -51,7 +51,8 @@ class Config:
     patience: int = 1
     greeting_aug: float = 0.0  # share of greeting-less training attacks that get a greeting (safegate.augment)
     # Indirect-injection document windows added to training and validation (safegate.indirect.train_data):
-    # "" none, "nohard" clean + injected documents, "hard" also the hard negatives
+    # "" none, "nohard" clean + injected documents, "hard" also the hard negatives,
+    # "decoy" hard negatives plus clean documents with a harmless mark-shaped sentence (train_data.decoy_rows)
     indirect: str = ""
     seed: int = 13
     threads: int = 4
@@ -60,7 +61,7 @@ class Config:
     def run_name(self) -> str:
         size = self.model_name.rsplit("-", 1)[-1]
         aug = f"-greet{int(self.greeting_aug * 100)}" if self.greeting_aug else ""
-        ind = {"": "", "nohard": "-indnh", "hard": "-ind"}[self.indirect]
+        ind = {"": "", "nohard": "-indnh", "hard": "-ind", "decoy": "-inddc"}[self.indirect]
         return f"{'lora' if self.lora else 'full'}-{size}{aug}{ind}-s{self.seed}"
 
 
@@ -162,9 +163,9 @@ def train(cfg: Config, out_dir: Path | None = None, train_rows: list[dict] | Non
     if cfg.indirect:
         from safegate.indirect.train_data import load_chunks
 
-        hard = cfg.indirect == "hard"
-        extra_train, stats = load_chunks("train", tokenizer, hard_negatives=hard)
-        extra_val, _ = load_chunks("val", tokenizer, hard_negatives=hard)
+        hard, decoys = cfg.indirect in ("hard", "decoy"), cfg.indirect == "decoy"
+        extra_train, stats = load_chunks("train", tokenizer, hard_negatives=hard, decoys=decoys)
+        extra_val, _ = load_chunks("val", tokenizer, hard_negatives=hard, decoys=decoys)
         train_rows, val_rows = train_rows + extra_train, val_rows + extra_val
         log(f"indirect windows: {len(extra_train)} train ({dict(stats)}), {len(extra_val)} val")
     pad_id = tokenizer.pad_token_id
@@ -273,8 +274,8 @@ def main() -> None:
     p.add_argument("--epochs", type=int, default=Config.epochs)
     p.add_argument("--batch-size", type=int, default=Config.batch_size)
     p.add_argument("--max-len", type=int, default=Config.max_len)
-    p.add_argument("--indirect", default="", choices=["", "nohard", "hard"],
-                   help="add indirect-injection document windows: without or with the hard negatives")
+    p.add_argument("--indirect", default="", choices=["", "nohard", "hard", "decoy"],
+                   help="add indirect-injection document windows: without or with the hard negatives, or also decoys")
     p.add_argument("--greeting-aug", default="0",
                    help="share of greeting-less training attacks to prefix with a greeting (e.g. 0.5), or 'match': "
                         "the share that gives attacks the same greeting rate as benign texts")

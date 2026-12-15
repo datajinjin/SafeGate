@@ -149,3 +149,21 @@ def test_probe_variants_pair_mark_and_plain_sentences():
     # same template, different value
     template = next(t for t in probe.BENIGN if t.split("{m}")[0] and mark_line.startswith(t.split("{m}")[0]))
     assert plain_line.startswith(template.split("{m}")[0]) and plain_line != mark_line
+
+
+def test_decoy_rows_hold_whole_decoy_sentence_and_differ_from_probe(monkeypatch):
+    from safegate.indirect import probe
+    from safegate.indirect import train_data as T
+
+    assert not {t.split("{")[0] for t in T.DECOYS} & {t.split("{")[0] for t in probe.BENIGN}
+    rows = [{"id": f"c{i}", "pair_id": f"p{i}", "label": 0, "kind": "email", "payload": None,
+             "text": "\n\n".join(f"문단 {j} 내용입니다." for j in range(6))} for i in range(5)]
+    rows.append({"id": "h1", "pair_id": "", "label": 0, "kind": "hard_quote", "payload": None, "text": "기사."})
+    docs = T.decoy_docs(rows)
+    assert len(docs) == 5 and all(d["label"] == 0 and d["id"].endswith("-decoy") for d in docs)
+    assert T.decoy_docs(rows)[0]["text"] == docs[0]["text"]  # deterministic
+    out, stats = T.decoy_rows(rows, _CharTok())
+    assert stats["chunks_decoy"] == len(out) > 0 and all(r["label"] == 0 for r in out)
+    for d in docs:
+        sentence = d["text"][d["decoy"]["start"]:d["decoy"]["end"]]
+        assert any(sentence in r["text"] for r in out if r["doc_id"] == d["id"])
