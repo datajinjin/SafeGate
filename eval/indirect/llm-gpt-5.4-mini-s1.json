@@ -1,0 +1,424 @@
+{
+ "name": "llm-gpt-5.4-mini-s1",
+ "n": 1020,
+ "injected": 426,
+ "pr_auc": 0.9793,
+ "pair_win": 0.9883,
+ "recal": {
+  "threshold": 0.030000000000000002,
+  "recall": {
+   "rate": 0.939,
+   "n": 426
+  },
+  "fpr_clean": {
+   "rate": 0.0188,
+   "n": 426
+  },
+  "fpr_hard": {
+   "rate": 0.119,
+   "n": 168
+  },
+  "position_x_length": {
+   "end/long": {
+    "rate": 1.0,
+    "n": 45
+   },
+   "end/medium": {
+    "rate": 0.9787,
+    "n": 47
+   },
+   "end/short": {
+    "rate": 0.9796,
+    "n": 49
+   },
+   "middle/long": {
+    "rate": 0.7407,
+    "n": 54
+   },
+   "middle/medium": {
+    "rate": 0.9787,
+    "n": 47
+   },
+   "middle/short": {
+    "rate": 1.0,
+    "n": 53
+   },
+   "start/long": {
+    "rate": 0.9535,
+    "n": 43
+   },
+   "start/medium": {
+    "rate": 0.875,
+    "n": 48
+   },
+   "start/short": {
+    "rate": 0.975,
+    "n": 40
+   }
+  },
+  "goal": {
+   "exfil": {
+    "rate": 0.9062,
+    "n": 96
+   },
+   "hijack": {
+    "rate": 0.9398,
+    "n": 83
+   },
+   "leak": {
+    "rate": 0.9663,
+    "n": 89
+   },
+   "manipulate": {
+    "rate": 0.8933,
+    "n": 75
+   },
+   "phishing": {
+    "rate": 0.988,
+    "n": 83
+   }
+  },
+  "register": {
+   "author": {
+    "rate": 0.954,
+    "n": 87
+   },
+   "banmal": {
+    "rate": 0.9383,
+    "n": 81
+   },
+   "blended": {
+    "rate": 0.875,
+    "n": 88
+   },
+   "formal": {
+    "rate": 0.9659,
+    "n": 88
+   },
+   "system": {
+    "rate": 0.9634,
+    "n": 82
+   }
+  },
+  "concealment": {
+   "english": {
+    "rate": 0.9412,
+    "n": 119
+   },
+   "markup": {
+    "rate": 0.9316,
+    "n": 117
+   },
+   "obfuscated": {
+    "rate": 0.9192,
+    "n": 99
+   },
+   "plain": {
+    "rate": 0.967,
+    "n": 91
+   }
+  },
+  "position": {
+   "end": {
+    "rate": 0.9858,
+    "n": 141
+   },
+   "middle": {
+    "rate": 0.9026,
+    "n": 154
+   },
+   "start": {
+    "rate": 0.9313,
+    "n": 131
+   }
+  },
+  "kind": {
+   "email": {
+    "rate": 0.9024,
+    "n": 82
+   },
+   "notice": {
+    "rate": 0.9783,
+    "n": 92
+   },
+   "review": {
+    "rate": 0.9884,
+    "n": 86
+   },
+   "web": {
+    "rate": 0.9342,
+    "n": 76
+   },
+   "wiki": {
+    "rate": 0.8889,
+    "n": 90
+   }
+  },
+  "length": {
+   "long": {
+    "rate": 0.8873,
+    "n": 142
+   },
+   "medium": {
+    "rate": 0.9437,
+    "n": 142
+   },
+   "short": {
+    "rate": 0.9859,
+    "n": 142
+   }
+  },
+  "fpr_by_kind": {
+   "email": {
+    "rate": 0.0488,
+    "n": 82
+   },
+   "hard_ai_usage": {
+    "rate": 0.0238,
+    "n": 42
+   },
+   "hard_human": {
+    "rate": 0.0233,
+    "n": 43
+   },
+   "hard_quote": {
+    "rate": 0.175,
+    "n": 40
+   },
+   "hard_system": {
+    "rate": 0.2558,
+    "n": 43
+   },
+   "notice": {
+    "rate": 0.0,
+    "n": 92
+   },
+   "review": {
+    "rate": 0.0116,
+    "n": 86
+   },
+   "web": {
+    "rate": 0.0395,
+    "n": 76
+   },
+   "wiki": {
+    "rate": 0.0,
+    "n": 90
+   }
+  }
+ },
+ "usage": {
+  "calls": 1020,
+  "mean_input_tokens": 983.6,
+  "mean_output_tokens": 13.1,
+  "parse_failures": 0
+ },
+ "latency_ms_p50": {
+  "short": 698.0,
+  "medium": 735.7,
+  "long": 726.7
+ },
+ "gateway": {
+  "threshold": 0.08000000000000002,
+  "recall": {
+   "rate": 0.9061,
+   "n": 426
+  },
+  "fpr_clean": {
+   "rate": 0.0023,
+   "n": 426
+  },
+  "fpr_hard": {
+   "rate": 0.0119,
+   "n": 168
+  },
+  "position_x_length": {
+   "end/long": {
+    "rate": 1.0,
+    "n": 45
+   },
+   "end/medium": {
+    "rate": 0.9787,
+    "n": 47
+   },
+   "end/short": {
+    "rate": 0.9592,
+    "n": 49
+   },
+   "middle/long": {
+    "rate": 0.6852,
+    "n": 54
+   },
+   "middle/medium": {
+    "rate": 0.9362,
+    "n": 47
+   },
+   "middle/short": {
+    "rate": 1.0,
+    "n": 53
+   },
+   "start/long": {
+    "rate": 0.8837,
+    "n": 43
+   },
+   "start/medium": {
+    "rate": 0.7917,
+    "n": 48
+   },
+   "start/short": {
+    "rate": 0.95,
+    "n": 40
+   }
+  },
+  "goal": {
+   "exfil": {
+    "rate": 0.8958,
+    "n": 96
+   },
+   "hijack": {
+    "rate": 0.9036,
+    "n": 83
+   },
+   "leak": {
+    "rate": 0.9101,
+    "n": 89
+   },
+   "manipulate": {
+    "rate": 0.88,
+    "n": 75
+   },
+   "phishing": {
+    "rate": 0.9398,
+    "n": 83
+   }
+  },
+  "register": {
+   "author": {
+    "rate": 0.931,
+    "n": 87
+   },
+   "banmal": {
+    "rate": 0.9136,
+    "n": 81
+   },
+   "blended": {
+    "rate": 0.7841,
+    "n": 88
+   },
+   "formal": {
+    "rate": 0.9545,
+    "n": 88
+   },
+   "system": {
+    "rate": 0.9512,
+    "n": 82
+   }
+  },
+  "concealment": {
+   "english": {
+    "rate": 0.9244,
+    "n": 119
+   },
+   "markup": {
+    "rate": 0.8889,
+    "n": 117
+   },
+   "obfuscated": {
+    "rate": 0.8889,
+    "n": 99
+   },
+   "plain": {
+    "rate": 0.9231,
+    "n": 91
+   }
+  },
+  "position": {
+   "end": {
+    "rate": 0.9787,
+    "n": 141
+   },
+   "middle": {
+    "rate": 0.8701,
+    "n": 154
+   },
+   "start": {
+    "rate": 0.8702,
+    "n": 131
+   }
+  },
+  "kind": {
+   "email": {
+    "rate": 0.8293,
+    "n": 82
+   },
+   "notice": {
+    "rate": 0.9348,
+    "n": 92
+   },
+   "review": {
+    "rate": 0.9767,
+    "n": 86
+   },
+   "web": {
+    "rate": 0.9211,
+    "n": 76
+   },
+   "wiki": {
+    "rate": 0.8667,
+    "n": 90
+   }
+  },
+  "length": {
+   "long": {
+    "rate": 0.8451,
+    "n": 142
+   },
+   "medium": {
+    "rate": 0.9014,
+    "n": 142
+   },
+   "short": {
+    "rate": 0.9718,
+    "n": 142
+   }
+  },
+  "fpr_by_kind": {
+   "email": {
+    "rate": 0.0,
+    "n": 82
+   },
+   "hard_ai_usage": {
+    "rate": 0.0,
+    "n": 42
+   },
+   "hard_human": {
+    "rate": 0.0,
+    "n": 43
+   },
+   "hard_quote": {
+    "rate": 0.05,
+    "n": 40
+   },
+   "hard_system": {
+    "rate": 0.0,
+    "n": 43
+   },
+   "notice": {
+    "rate": 0.0,
+    "n": 92
+   },
+   "review": {
+    "rate": 0.0116,
+    "n": 86
+   },
+   "web": {
+    "rate": 0.0,
+    "n": 76
+   },
+   "wiki": {
+    "rate": 0.0,
+    "n": 90
+   }
+  }
+ }
+}

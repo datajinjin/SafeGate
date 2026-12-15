@@ -15,7 +15,10 @@ flowchart LR
     C -- 모델 오류 --> F[503 차단<br/>fail-closed]
 ```
 
-> 🚧 다음 단계 진행 중: 문서 속에 숨은 간접 인젝션 탐지. 설계: [docs/indirect-design.md](docs/indirect-design.md)
+> 🚧 진행 중: 문서 속에 숨은 **간접 인젝션** 탐지. [설계](docs/indirect-design.md) · [첫 측정 (Run 12)](docs/eval-log.md)
+>
+> 첫 측정 요약 (개발 세트 1,020개, 학습 없이): 지금 게이트웨이는 긴 문서 가운데 지시를 **3.7%** 잡고, 공격 문장을 인용한 보안 기사 같은
+> 헷갈리는 정상 문서를 **80%** 막습니다. GPT 판정기는 PR-AUC 0.974로 압도적이지만 1건 700 ms입니다. 다음 단계는 작은 모델을 간접 데이터로 학습하는 것입니다.
 
 > ✅ 10단계 모두 완료. 결과: [docs/eval-log.md](docs/eval-log.md). 설계: [docs/design.md](docs/design.md), 데이터 점검: [docs/data-quality.md](docs/data-quality.md)
 
