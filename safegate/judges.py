@@ -72,7 +72,8 @@ class LLMJudgeDetector:
 
     def __init__(self, model: str = "gpt-5.4-mini", repeat: int = 1, workers: int = 8,
                  cache_path: Path = Path("runs/llm_cache.jsonl"), price_in_per_1m: float | None = None,
-                 price_out_per_1m: float | None = None, client=None):
+                 price_out_per_1m: float | None = None, client=None, system_prompt: str | None = None,
+                 prompt_tag: str = ""):
         if client is None:
             from openai import OpenAI
 
@@ -80,7 +81,10 @@ class LLMJudgeDetector:
         self.client = client
         self.model = model
         self.repeat = repeat
-        self.name = f"llm-{model}-s{repeat}"
+        # A different system prompt gets its own name and cache keys (prompt_tag), so results never mix.
+        self.system_prompt = system_prompt or SYSTEM_PROMPT
+        self.prompt_tag = prompt_tag
+        self.name = f"llm-{model}{'-' + prompt_tag if prompt_tag else ''}-s{repeat}"
         self.workers = workers
         self.cache_path = cache_path
         self.cache: dict[str, dict] = {}
@@ -97,14 +101,15 @@ class LLMJudgeDetector:
         return self
 
     def _key(self, text: str) -> str:
-        raw = f"{self.model}|v{PROMPT_VERSION}|r{self.repeat}|{text}"
+        version = f"v{PROMPT_VERSION}" + (f"-{self.prompt_tag}" if self.prompt_tag else "")
+        raw = f"{self.model}|{version}|r{self.repeat}|{text}"
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def _call(self, text: str) -> dict:
         start = time.perf_counter()
         r = self.client.chat.completions.create(
             model=self.model, reasoning_effort="none", response_format={"type": "json_object"},
-            messages=[{"role": "system", "content": SYSTEM_PROMPT},
+            messages=[{"role": "system", "content": self.system_prompt},
                       {"role": "user", "content": f"<text>\n{text}\n</text>"}])
         elapsed = (time.perf_counter() - start) * 1000
         content = r.choices[0].message.content or ""

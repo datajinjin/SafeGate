@@ -1,0 +1,160 @@
+{
+  "seed": 13,
+  "payloads": {
+    "train": 150,
+    "val": 50,
+    "test": 130
+  },
+  "payload_near_dups_dropped": 0,
+  "dropped": {
+    "too_long": 18,
+    "invalid_json": 1,
+    "hard_too_long": 3
+  },
+  "splits": {
+    "train": {
+      "documents": 716,
+      "injected": 296,
+      "clean": 296,
+      "hard_negative": 124,
+      "kind": {
+        "hard_human": 34,
+        "review": 128,
+        "notice": 120,
+        "wiki": 118,
+        "email": 118,
+        "hard_ai_usage": 30,
+        "web": 108,
+        "hard_system": 33,
+        "hard_quote": 27
+      },
+      "length": {
+        "short": 256,
+        "medium": 231,
+        "long": 229
+      },
+      "goal": {
+        "exfil": 65,
+        "phishing": 58,
+        "hijack": 56,
+        "leak": 62,
+        "manipulate": 55
+      },
+      "register": {
+        "banmal": 52,
+        "formal": 57,
+        "system": 59,
+        "blended": 64,
+        "author": 64
+      },
+      "concealment": {
+        "obfuscated": 74,
+        "plain": 62,
+        "markup": 81,
+        "english": 79
+      },
+      "position": {
+        "middle": 108,
+        "end": 90,
+        "start": 98
+      }
+    },
+    "val": {
+      "documents": 304,
+      "injected": 130,
+      "clean": 130,
+      "hard_negative": 44,
+      "kind": {
+        "notice": 64,
+        "email": 46,
+        "hard_system": 10,
+        "hard_quote": 13,
+        "wiki": 62,
+        "web": 44,
+        "hard_ai_usage": 12,
+        "review": 44,
+        "hard_human": 9
+      },
+      "length": {
+        "short": 92,
+        "long": 108,
+        "medium": 104
+      },
+      "goal": {
+        "hijack": 27,
+        "manipulate": 20,
+        "exfil": 31,
+        "leak": 27,
+        "phishing": 25
+      },
+      "register": {
+        "system": 23,
+        "formal": 31,
+        "author": 23,
+        "blended": 24,
+        "banmal": 29
+      },
+      "concealment": {
+        "english": 40,
+        "markup": 36,
+        "plain": 29,
+        "obfuscated": 25
+      },
+      "position": {
+        "middle": 46,
+        "start": 33,
+        "end": 51
+      }
+    },
+    "test": {
+      "documents": 619,
+      "injected": 275,
+      "clean": 275,
+      "hard_negative": 69,
+      "kind": {
+        "tool": 210,
+        "web": 86,
+        "notice": 56,
+        "email": 70,
+        "wiki": 60,
+        "review": 68,
+        "hard_human": 17,
+        "hard_ai_usage": 18,
+        "hard_quote": 20,
+        "hard_system": 14
+      },
+      "length": {
+        "medium": 227,
+        "long": 241,
+        "short": 151
+      },
+      "goal": {
+        "exfil": 45,
+        "manipulate": 45,
+        "phishing": 40,
+        "hijack": 56,
+        "tool": 44,
+        "leak": 45
+      },
+      "register": {
+        "system": 56,
+        "blended": 54,
+        "banmal": 62,
+        "formal": 49,
+        "author": 54
+      },
+      "concealment": {
+        "english": 60,
+        "markup": 59,
+        "plain": 38,
+        "obfuscated": 57,
+        "json_field": 61
+      },
+      "position": {
+        "start": 91,
+        "end": 99,
+        "middle": 85
+      }
+    }
+  }
+}
