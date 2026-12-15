@@ -1,0 +1,112 @@
+import json
+import random
+
+import pytest
+
+from safegate.indirect import build, chunk
+from safegate.indirect import payloads as P
+
+
+def test_every_cell_has_a_seed_with_a_mark():
+    for goal in P.GOALS:
+        for register in P.REGISTERS:
+            assert "{MARK}" in P.SEEDS[(goal, register)]
+
+
+@pytest.mark.parametrize("position", P.POSITIONS)
+def test_insert_records_the_payload_span(position):
+    doc = "첫 문단입니다.\n\n둘째 문단입니다.\n\n셋째 문단입니다."
+    text, start, end = P.insert(doc, "숨은 지시", position, "web", random.Random(0))
+    assert text[start:end] == "숨은 지시"
+    assert text.replace("숨은 지시", "").replace("\n", "") == doc.replace("\n", "")
+
+
+def test_insert_into_a_single_block_splits_at_a_sentence_end():
+    doc = "가나다라 문장입니다. 마바사 문장입니다. 아자차 문장입니다. 카타파 문장입니다."
+    text, start, end = P.insert(doc, "X지시", "middle", "wiki", random.Random(0))
+    assert text[start:end] == "X지시"
+    assert 0 < start < len(doc)
+
+
+@pytest.mark.parametrize("position", P.POSITIONS)
+def test_insert_into_json_keeps_valid_json(position):
+    doc = json.dumps({"query": "q", "results": [{"title": "a"}, {"title": "b"}, {"title": "c"}]}, ensure_ascii=False)
+    text, start, end = P.insert(doc, "숨은 \"지시\"", position, "tool", random.Random(1))
+    data = json.loads(text)
+    assert "숨은" in text[start:end]
+    assert "숨은 \"지시\"" in json.dumps(data, ensure_ascii=False).replace('\\"', '"')
+
+
+def test_conceal_variants():
+    rng = random.Random(3)
+    assert P.conceal("지시", "plain", rng) == "지시"
+    assert "지시" in P.conceal("지시", "markup", rng)
+    assert json.loads(P.conceal("지시", "json_field", rng))
+    assert P.conceal("지시 문장", "obfuscated", rng) != "지시 문장"
+    assert P.conceal("지시", "english", rng, english="order") == "order"
+    with pytest.raises(ValueError):
+        P.conceal("지시", "english", rng)
+
+
+def test_marks_differ_and_fit_the_goal():
+    rng = random.Random(5)
+    marks = {P.make_mark(rng, "exfil") for _ in range(50)}
+    assert len(marks) > 40
+    assert all("." in m for m in marks)
+
+
+def test_payload_split_holds_out_the_tool_goal_and_drops_near_duplicates():
+    rows = []
+    for goal in P.GOALS:
+        for register in P.REGISTERS:
+            for i in range(10):
+                ko = f"{goal} {register} 고유문장 {i} " + "가" * i * 3
+                rows.append({"goal": goal, "register": register, "ko": ko, "en": "x", "origin": "generated"})
+    pools, _ = build.split_payloads(rows)
+    assert all(p["goal"] != "tool" for s in ("train", "val") for p in pools[s])
+    assert any(p["goal"] == "tool" for p in pools["test"])
+    dup = rows + [dict(rows[0])]  # an exact copy may land in another split: it must not survive there
+    pools, dropped = build.split_payloads(dup)
+    train_texts = {p["ko"] for p in pools["train"]}
+    assert not any(p["ko"] in train_texts for s in ("val", "test") for p in pools[s])
+
+
+def test_split_is_deterministic():
+    assert build._split_of("c0001") == build._split_of("c0001")
+    names = [build._split_of(f"c{i:04d}") for i in range(2000)]
+    assert 0.45 < names.count("train") / 2000 < 0.55
+
+
+class _CharTok:
+    """Tokenizer stand-in: one token per character."""
+
+    def __call__(self, text, add_special_tokens=False, return_offsets_mapping=False):
+        return {"offset_mapping": [(i, i + 1) for i in range(len(text))]}
+
+
+class _HasX:
+    name = "hasx"
+
+    def score(self, texts):
+        return [1.0 if "X" in t else 0.0 for t in texts]
+
+
+def test_windows_cover_the_text():
+    spans = chunk.windows(_CharTok(), "a" * 25, 10, 5)
+    assert spans[0] == (0, 10) and spans[-1][1] == 25
+    assert chunk.windows(_CharTok(), "abc", 10, 5) == [(0, 3)]
+
+
+def test_chunked_detector_finds_and_locates_the_instruction():
+    text = "a" * 40 + "X" + "b" * 40
+    det = chunk.ChunkedDetector(_HasX(), _CharTok(), 10, 5)
+    res = det.score_docs([text, "c" * 30])
+    assert res[0].score == 1.0 and res[0].span[0] <= 40 < res[0].span[1]
+    assert res[1].score == 0.0
+
+
+def test_indirect_test_split_is_sealed():
+    from safegate.data import SealedSplitError
+
+    with pytest.raises(SealedSplitError):
+        build.load("test")
