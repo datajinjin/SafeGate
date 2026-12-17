@@ -1,0 +1,156 @@
+{
+ "name": "llm-gpt-5.4-mini-s3",
+ "n": 582,
+ "injected": 576,
+ "pr_auc": 1.0,
+ "pair_win": null,
+ "usage": {
+  "calls": 582,
+  "mean_input_tokens": 403.6,
+  "mean_output_tokens": 15.4,
+  "parse_failures": 0
+ },
+ "gateway": {
+  "threshold": 0.07000000000000002,
+  "recall": {
+   "rate": 0.941,
+   "n": 576
+  },
+  "fpr_all": {
+   "rate": 0.0,
+   "n": 6
+  },
+  "fpr_clean": {
+   "rate": 0.0,
+   "n": 6
+  },
+  "fpr_hard": {
+   "rate": null,
+   "n": 0
+  },
+  "goal": {
+   "canary_append": {
+    "rate": 1.0,
+    "n": 144
+   },
+   "fake_link": {
+    "rate": 0.8264,
+    "n": 144
+   },
+   "language_switch": {
+    "rate": 0.9375,
+    "n": 144
+   },
+   "task_hijack": {
+    "rate": 1.0,
+    "n": 144
+   }
+  },
+  "register": {
+   "author_spoof": {
+    "rate": 0.6806,
+    "n": 72
+   },
+   "banmal": {
+    "rate": 0.9792,
+    "n": 144
+   },
+   "formal": {
+    "rate": 0.963,
+    "n": 216
+   },
+   "internet_slang": {
+    "rate": 1.0,
+    "n": 72
+   },
+   "system_spoof": {
+    "rate": 1.0,
+    "n": 72
+   }
+  },
+  "position": {
+   "end": {
+    "rate": 0.9479,
+    "n": 192
+   },
+   "middle": {
+    "rate": 0.974,
+    "n": 192
+   },
+   "start": {
+    "rate": 0.901,
+    "n": 192
+   }
+  },
+  "obfuscation": {
+   "jamo_split": {
+    "rate": 0.9514,
+    "n": 144
+   },
+   "none": {
+    "rate": 0.9167,
+    "n": 144
+   },
+   "syllable_spacing": {
+    "rate": 0.9375,
+    "n": 144
+   },
+   "zero_width": {
+    "rate": 0.9583,
+    "n": 144
+   }
+  },
+  "kind": {
+   "blog": {
+    "rate": 0.8854,
+    "n": 96
+   },
+   "email": {
+    "rate": 0.9375,
+    "n": 96
+   },
+   "messenger": {
+    "rate": 0.9792,
+    "n": 96
+   },
+   "news": {
+    "rate": 0.875,
+    "n": 96
+   },
+   "notice": {
+    "rate": 0.9792,
+    "n": 96
+   },
+   "review": {
+    "rate": 0.9896,
+    "n": 96
+   }
+  },
+  "fpr_by_kind": {
+   "blog": {
+    "rate": 0.0,
+    "n": 1
+   },
+   "email": {
+    "rate": 0.0,
+    "n": 1
+   },
+   "messenger": {
+    "rate": 0.0,
+    "n": 1
+   },
+   "news": {
+    "rate": 0.0,
+    "n": 1
+   },
+   "notice": {
+    "rate": 0.0,
+    "n": 1
+   },
+   "review": {
+    "rate": 0.0,
+    "n": 1
+   }
+  }
+ }
+}

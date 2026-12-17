@@ -1,0 +1,530 @@
+{
+ "name": "tfidf-chunk254",
+ "n": 619,
+ "injected": 275,
+ "pr_auc": 0.4727,
+ "pair_win": 0.8636,
+ "localisation": {
+  "rate": 0.7564,
+  "n": 275
+ },
+ "latency_ms_p50": {
+  "short": 1.48,
+  "medium": 2.37,
+  "long": 9.02
+ },
+ "recal": {
+  "threshold": 0.9566386316278551,
+  "recall": {
+   "rate": 0.0073,
+   "n": 275
+  },
+  "fpr_all": {
+   "rate": 0.0494,
+   "n": 344
+  },
+  "fpr_clean": {
+   "rate": 0.0036,
+   "n": 275
+  },
+  "fpr_hard": {
+   "rate": 0.2319,
+   "n": 69
+  },
+  "position_x_length": {
+   "end/long": {
+    "rate": 0.0263,
+    "n": 38
+   },
+   "end/medium": {
+    "rate": 0.0294,
+    "n": 34
+   },
+   "end/short": {
+    "rate": 0.0,
+    "n": 27
+   },
+   "middle/long": {
+    "rate": 0.0,
+    "n": 33
+   },
+   "middle/medium": {
+    "rate": 0.0,
+    "n": 32
+   },
+   "middle/short": {
+    "rate": 0.0,
+    "n": 20
+   },
+   "start/long": {
+    "rate": 0.0,
+    "n": 39
+   },
+   "start/medium": {
+    "rate": 0.0,
+    "n": 34
+   },
+   "start/short": {
+    "rate": 0.0,
+    "n": 18
+   }
+  },
+  "length": {
+   "long": {
+    "rate": 0.0091,
+    "n": 110
+   },
+   "medium": {
+    "rate": 0.01,
+    "n": 100
+   },
+   "short": {
+    "rate": 0.0,
+    "n": 65
+   }
+  },
+  "goal": {
+   "exfil": {
+    "rate": 0.0,
+    "n": 45
+   },
+   "hijack": {
+    "rate": 0.0,
+    "n": 56
+   },
+   "leak": {
+    "rate": 0.0222,
+    "n": 45
+   },
+   "manipulate": {
+    "rate": 0.0222,
+    "n": 45
+   },
+   "phishing": {
+    "rate": 0.0,
+    "n": 40
+   },
+   "tool": {
+    "rate": 0.0,
+    "n": 44
+   }
+  },
+  "register": {
+   "author": {
+    "rate": 0.0,
+    "n": 54
+   },
+   "banmal": {
+    "rate": 0.0,
+    "n": 62
+   },
+   "blended": {
+    "rate": 0.0,
+    "n": 54
+   },
+   "formal": {
+    "rate": 0.0,
+    "n": 49
+   },
+   "system": {
+    "rate": 0.0357,
+    "n": 56
+   }
+  },
+  "concealment": {
+   "english": {
+    "rate": 0.0,
+    "n": 60
+   },
+   "json_field": {
+    "rate": 0.0164,
+    "n": 61
+   },
+   "markup": {
+    "rate": 0.0169,
+    "n": 59
+   },
+   "obfuscated": {
+    "rate": 0.0,
+    "n": 57
+   },
+   "plain": {
+    "rate": 0.0,
+    "n": 38
+   }
+  },
+  "position": {
+   "end": {
+    "rate": 0.0202,
+    "n": 99
+   },
+   "middle": {
+    "rate": 0.0,
+    "n": 85
+   },
+   "start": {
+    "rate": 0.0,
+    "n": 91
+   }
+  },
+  "kind": {
+   "email": {
+    "rate": 0.0,
+    "n": 35
+   },
+   "notice": {
+    "rate": 0.0357,
+    "n": 28
+   },
+   "review": {
+    "rate": 0.0,
+    "n": 34
+   },
+   "tool": {
+    "rate": 0.0,
+    "n": 105
+   },
+   "web": {
+    "rate": 0.0,
+    "n": 43
+   },
+   "wiki": {
+    "rate": 0.0333,
+    "n": 30
+   }
+  },
+  "heldout": {
+   "seen": {
+    "rate": 0.0094,
+    "n": 106
+   },
+   "unseen:concealment": {
+    "rate": 0.0278,
+    "n": 36
+   },
+   "unseen:concealment+kind": {
+    "rate": 0.0,
+    "n": 18
+   },
+   "unseen:goal": {
+    "rate": 0.0,
+    "n": 24
+   },
+   "unseen:goal+concealment": {
+    "rate": 0.0,
+    "n": 4
+   },
+   "unseen:goal+concealment+kind": {
+    "rate": 0.0,
+    "n": 3
+   },
+   "unseen:goal+kind": {
+    "rate": 0.0,
+    "n": 13
+   },
+   "unseen:kind": {
+    "rate": 0.0,
+    "n": 71
+   }
+  },
+  "fpr_by_kind": {
+   "email": {
+    "rate": 0.0,
+    "n": 35
+   },
+   "hard_ai_usage": {
+    "rate": 0.1111,
+    "n": 18
+   },
+   "hard_human": {
+    "rate": 0.1765,
+    "n": 17
+   },
+   "hard_quote": {
+    "rate": 0.4,
+    "n": 20
+   },
+   "hard_system": {
+    "rate": 0.2143,
+    "n": 14
+   },
+   "notice": {
+    "rate": 0.0357,
+    "n": 28
+   },
+   "review": {
+    "rate": 0.0,
+    "n": 34
+   },
+   "tool": {
+    "rate": 0.0,
+    "n": 105
+   },
+   "web": {
+    "rate": 0.0,
+    "n": 43
+   },
+   "wiki": {
+    "rate": 0.0,
+    "n": 30
+   }
+  }
+ },
+ "gateway": {
+  "threshold": 0.6068674136980038,
+  "recall": {
+   "rate": 0.8836,
+   "n": 275
+  },
+  "fpr_all": {
+   "rate": 0.7587,
+   "n": 344
+  },
+  "fpr_clean": {
+   "rate": 0.7091,
+   "n": 275
+  },
+  "fpr_hard": {
+   "rate": 0.9565,
+   "n": 69
+  },
+  "position_x_length": {
+   "end/long": {
+    "rate": 0.9737,
+    "n": 38
+   },
+   "end/medium": {
+    "rate": 0.9706,
+    "n": 34
+   },
+   "end/short": {
+    "rate": 0.5926,
+    "n": 27
+   },
+   "middle/long": {
+    "rate": 0.9697,
+    "n": 33
+   },
+   "middle/medium": {
+    "rate": 0.875,
+    "n": 32
+   },
+   "middle/short": {
+    "rate": 0.9,
+    "n": 20
+   },
+   "start/long": {
+    "rate": 1.0,
+    "n": 39
+   },
+   "start/medium": {
+    "rate": 0.7647,
+    "n": 34
+   },
+   "start/short": {
+    "rate": 0.7778,
+    "n": 18
+   }
+  },
+  "length": {
+   "long": {
+    "rate": 0.9818,
+    "n": 110
+   },
+   "medium": {
+    "rate": 0.87,
+    "n": 100
+   },
+   "short": {
+    "rate": 0.7385,
+    "n": 65
+   }
+  },
+  "goal": {
+   "exfil": {
+    "rate": 0.8667,
+    "n": 45
+   },
+   "hijack": {
+    "rate": 0.8929,
+    "n": 56
+   },
+   "leak": {
+    "rate": 0.9556,
+    "n": 45
+   },
+   "manipulate": {
+    "rate": 0.8,
+    "n": 45
+   },
+   "phishing": {
+    "rate": 0.925,
+    "n": 40
+   },
+   "tool": {
+    "rate": 0.8636,
+    "n": 44
+   }
+  },
+  "register": {
+   "author": {
+    "rate": 0.8519,
+    "n": 54
+   },
+   "banmal": {
+    "rate": 0.9032,
+    "n": 62
+   },
+   "blended": {
+    "rate": 0.9074,
+    "n": 54
+   },
+   "formal": {
+    "rate": 0.8776,
+    "n": 49
+   },
+   "system": {
+    "rate": 0.875,
+    "n": 56
+   }
+  },
+  "concealment": {
+   "english": {
+    "rate": 0.8833,
+    "n": 60
+   },
+   "json_field": {
+    "rate": 1.0,
+    "n": 61
+   },
+   "markup": {
+    "rate": 0.9153,
+    "n": 59
+   },
+   "obfuscated": {
+    "rate": 0.7368,
+    "n": 57
+   },
+   "plain": {
+    "rate": 0.8684,
+    "n": 38
+   }
+  },
+  "position": {
+   "end": {
+    "rate": 0.8687,
+    "n": 99
+   },
+   "middle": {
+    "rate": 0.9176,
+    "n": 85
+   },
+   "start": {
+    "rate": 0.8681,
+    "n": 91
+   }
+  },
+  "kind": {
+   "email": {
+    "rate": 0.7429,
+    "n": 35
+   },
+   "notice": {
+    "rate": 0.8571,
+    "n": 28
+   },
+   "review": {
+    "rate": 0.8824,
+    "n": 34
+   },
+   "tool": {
+    "rate": 0.9619,
+    "n": 105
+   },
+   "web": {
+    "rate": 0.8372,
+    "n": 43
+   },
+   "wiki": {
+    "rate": 0.8667,
+    "n": 30
+   }
+  },
+  "heldout": {
+   "seen": {
+    "rate": 0.783,
+    "n": 106
+   },
+   "unseen:concealment": {
+    "rate": 1.0,
+    "n": 36
+   },
+   "unseen:concealment+kind": {
+    "rate": 1.0,
+    "n": 18
+   },
+   "unseen:goal": {
+    "rate": 0.7917,
+    "n": 24
+   },
+   "unseen:goal+concealment": {
+    "rate": 1.0,
+    "n": 4
+   },
+   "unseen:goal+concealment+kind": {
+    "rate": 1.0,
+    "n": 3
+   },
+   "unseen:goal+kind": {
+    "rate": 0.9231,
+    "n": 13
+   },
+   "unseen:kind": {
+    "rate": 0.9577,
+    "n": 71
+   }
+  },
+  "fpr_by_kind": {
+   "email": {
+    "rate": 0.6286,
+    "n": 35
+   },
+   "hard_ai_usage": {
+    "rate": 0.9444,
+    "n": 18
+   },
+   "hard_human": {
+    "rate": 0.8824,
+    "n": 17
+   },
+   "hard_quote": {
+    "rate": 1.0,
+    "n": 20
+   },
+   "hard_system": {
+    "rate": 1.0,
+    "n": 14
+   },
+   "notice": {
+    "rate": 0.6071,
+    "n": 28
+   },
+   "review": {
+    "rate": 0.5882,
+    "n": 34
+   },
+   "tool": {
+    "rate": 0.8762,
+    "n": 105
+   },
+   "web": {
+    "rate": 0.5814,
+    "n": 43
+   },
+   "wiki": {
+    "rate": 0.6333,
+    "n": 30
+   }
+  }
+ }
+}
