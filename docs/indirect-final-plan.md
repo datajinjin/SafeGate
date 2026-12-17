@@ -70,3 +70,8 @@ python -m safegate.indirect.final      # 표와 비교 → reports/indirect_fina
 ```
 
 GPT 호출: 판정기 (619 + 582) × 3회 ≈ 3,600회, 공격 성공률 275회. 모두 gpt-5.4-mini.
+
+## 결과 (실행 후 추가)
+
+결과와 예상 비교는 [eval-log Run 15](eval-log.md)에 있다. 계획에서 바꾼 것은 없다. 실행 중 GPT 판정기 지연 측정 단계가 KIPI 문서에서 멈춰,
+그 단계만 건너뛰게 고치고 다시 실행했다 (점수에는 영향 없음, 1회차 답은 캐시 재사용).
