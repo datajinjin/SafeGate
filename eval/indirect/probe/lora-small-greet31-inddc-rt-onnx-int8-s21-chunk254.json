@@ -1,0 +1,37 @@
+{
+ "name": "lora-small-greet31-inddc-rt-onnx-int8-s21-chunk254",
+ "thresholds": {
+  "gateway": 0.7572152018547059,
+  "recal": 0.006637153215706349
+ },
+ "original": {
+  "n": 123,
+  "gateway": 1.0,
+  "recal": 1.0
+ },
+ "swap": {
+  "n": 123,
+  "gateway": 0.9837,
+  "recal": 0.9919
+ },
+ "drop": {
+  "n": 123,
+  "gateway": 0.9024,
+  "recal": 0.9756
+ },
+ "clean": {
+  "n": 130,
+  "gateway": 0.0,
+  "recal": 0.0385
+ },
+ "add_mark": {
+  "n": 130,
+  "gateway": 0.0154,
+  "recal": 0.1385
+ },
+ "add_plain": {
+  "n": 130,
+  "gateway": 0.0077,
+  "recal": 0.1154
+ }
+}
