@@ -251,7 +251,7 @@ def run_detector(kind: str, rows: list[dict], split: str = "dev") -> list[dict]:
                                    **kw)
             scores = det.score(texts)
             extra = {"usage": det.usage()}
-            if repeat == 1:
+            if repeat == 1 and all("length" in r for r in rows):  # KIPI rows have no length bucket
                 extra["latency_ms_p50"] = {k: v["p50_ms"] for k, v in (
                     (length, det.latency([r["text"] for r in rows if r["length"] == length][:20]))
                     for length in ("short", "medium", "long"))}
