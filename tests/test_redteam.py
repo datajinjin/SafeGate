@@ -154,8 +154,3 @@ def test_redteam_training_rows_use_only_confirmed_training_attacks(tmp_path):
     assert all(d["text"][d["payload"]["start"]:d["payload"]["end"]] == "앞 뒤 ABC12" for d in docs)
     assert docs == T.redteam_docs(got, carriers, copies=3)  # deterministic
 
-
-def test_run_name_marks_redteam_training():
-    from safegate.train import Config
-
-    assert Config(greeting_aug=0.31, indirect="decoy", redteam=True).run_name.endswith("-inddc-rt-s13")

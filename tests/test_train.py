@@ -88,3 +88,9 @@ def test_same_seed_same_result(tokenizer, tmp_path):
                        log=lambda *_: None, tokenizer=tokenizer, model=model)["history"][0]["train_loss"]
     assert run(1, "a") == run(1, "b")
     assert run(1, "c") != run(2, "d")
+
+
+def test_run_name_marks_redteam_training():
+    from safegate.train import Config
+
+    assert Config(greeting_aug=0.31, indirect="decoy", redteam=True).run_name.endswith("-inddc-rt-s13")
