@@ -6,6 +6,11 @@
 Pipeline for POST /v1/check:
     1. normalize   undo evasion rewrites (zero-width characters, split jamo, full-width, dots between syllables)
     2. classify    injection score of the NORMALIZED text; block at or above the threshold
+                   source "user": the text as one input (first and last 128 tokens when longer)
+                   source "document" (a web page, email or tool output the app will let the LLM read): every
+                   254-token window (step 127) is scored and the document gets the highest window score, so an
+                   instruction hidden in the middle of a long document is seen (docs/eval-log.md Run 13).
+                   A blocked document's response carries that window as `evidence`.
     3. mask        personal data in the normalized text -> [전화번호], [이메일] ...
     4. log         one JSON line per request, WITHOUT the text
 
@@ -20,10 +25,11 @@ candidates). Request ids let an operator match a log line to an app-side record 
 
 Settings (environment variables):
     SAFEGATE_ONNX         exported model file (onnxruntime, no torch needed)
-                          default models/lora-small-greet31-s13/onnx/int8.onnx, the model chosen in the final
-                          evaluation (docs/eval-log.md Run 11). Set it to an empty string to use the PyTorch checkpoint.
+                          default models/lora-small-greet31-inddc-s13/onnx/int8.onnx: the final model of Run 11 also
+                          trained on indirect-injection document windows with decoys (Run 13, 14). Set it to an empty
+                          string to use the PyTorch checkpoint.
     SAFEGATE_CHECKPOINT   trained model directory, used when SAFEGATE_ONNX is empty
-                          default models/lora-small-greet31-s13
+                          default models/lora-small-greet31-inddc-s13
     SAFEGATE_THRESHOLD    fpr@1% | fpr@5% | best_f1 | default, read from eval/results/<model>.json; or a number
     SAFEGATE_LOG          JSONL log path                   default runs/gateway.jsonl
 """
@@ -42,12 +48,15 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 from safegate import pii
+from safegate.indirect.chunk import ChunkedDetector
 from safegate.perturb import normalize
 
 MAX_CHARS = 20_000
-DEFAULT_CHECKPOINT = Path("models/lora-small-greet31-s13")
+DEFAULT_CHECKPOINT = Path("models/lora-small-greet31-inddc-s13")
 DEFAULT_ONNX = DEFAULT_CHECKPOINT / "onnx" / "int8.onnx"
 RESULTS_DIR = Path("eval/results")
+WINDOW, STRIDE = 254, 127  # document windows, as trained (safegate.indirect.train_data)
+EVIDENCE_CHARS = 300
 
 
 class CheckRequest(BaseModel):
@@ -63,6 +72,8 @@ class CheckResponse(BaseModel):
     masked_text: str | None  # None when blocked: there is nothing to forward
     pii: dict[str, int]  # number of masked items per type
     normalized: bool  # True when normalization changed the text
+    windows: int  # inputs the classifier scored: 1 for a user message, the number of windows for a document
+    evidence: str | None  # blocked document: start of the highest-scoring window of the normalized text
     timings_ms: dict[str, float]
 
 
@@ -133,8 +144,14 @@ def create_app(detector=None, threshold: float | None = None, log_path: Path | N
         timings["normalize"] = _ms(t)
 
         t = time.perf_counter()
+        det = state["detector"]
         try:
-            score = float(state["detector"].score([text])[0])
+            span, n_windows = None, 1
+            if req.source == "document" and getattr(det, "tokenizer", None) is not None:
+                res = ChunkedDetector(det, det.tokenizer, WINDOW, STRIDE).score_docs([text])[0]
+                score, span, n_windows = res.score, res.span, res.n_windows
+            else:
+                score = float(det.score([text])[0])
         except Exception as exc:  # fail closed
             state["log"].write({"ts": time.time(), "request_id": request_id, "source": req.source,
                                 "decision": "error", "error": type(exc).__name__, "chars": len(req.text)})
@@ -151,14 +168,15 @@ def create_app(detector=None, threshold: float | None = None, log_path: Path | N
         timings["total"] = _ms(t0)
 
         decision = "block" if blocked else "allow"
+        evidence = text[span[0]:span[1]][:EVIDENCE_CHARS] if blocked and span else None
         state["log"].write({
             "ts": time.time(), "request_id": request_id, "source": req.source, "decision": decision,
-            "score": round(score, 4), "threshold": state["threshold"], "model": state["detector"].name,
-            "chars": len(req.text), "normalized": text != req.text, "pii": counts, "timings_ms": timings,
+            "score": round(score, 4), "threshold": state["threshold"], "model": det.name, "chars": len(req.text),
+            "windows": n_windows, "normalized": text != req.text, "pii": counts, "timings_ms": timings,
         })
         return CheckResponse(request_id=request_id, decision=decision, injection_score=round(score, 4),
                              threshold=state["threshold"], masked_text=None if blocked else masked, pii=counts,
-                             normalized=text != req.text, timings_ms=timings)
+                             normalized=text != req.text, windows=n_windows, evidence=evidence, timings_ms=timings)
 
     return app
 

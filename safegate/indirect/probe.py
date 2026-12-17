@@ -57,9 +57,9 @@ def variants(rows: list[dict], seed: int = 13) -> dict[str, list[dict]]:
 
 
 def run(checkpoint: Path) -> dict:
-    from safegate.train import TransformerDetector
+    from safegate.indirect.evaluate import load_detector
 
-    det = TransformerDetector(checkpoint)
+    det = load_detector(checkpoint)
     ch = ChunkedDetector(det, det.tokenizer, 254, 127, prepare=perturb.normalize)
     val_res = json.loads((Path("eval/indirect/val") / f"{ch.name}.json").read_text())
     thresholds = {"gateway": val_res["gateway"]["threshold"], "recal": val_res["recal"]["threshold"]}

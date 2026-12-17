@@ -10,6 +10,12 @@
 3. Throughput with 1 and 4 concurrent clients on this machine (CPU, 4 cores).
 Repeated 3 times (whole runs); writes eval/gateway/bench.json.
 Uses the validation split; the sealed test split is not touched.
+
+    python -m safegate.gateway_bench --documents --onnx models/lora-small-greet31-inddc-s13/onnx/int8.onnx
+
+--documents sends the indirect-injection validation documents (304) with source "document" instead, compares the
+gateway's decisions with the offline evaluation (eval/indirect/val/<model>-chunk254.json) and reports latency by
+document length. Writes eval/gateway/bench-docs-<model>.json.
 """
 from __future__ import annotations
 
@@ -122,17 +128,81 @@ def run(checkpoint: Path, concurrency: tuple[int, ...] = (1, 4), throughput_n: i
     }
 
 
+def run_docs(model: Path) -> dict:
+    from safegate.indirect import build
+
+    rows = build.load("val")
+    port = _free_port()
+    log_path = Path("runs/gateway_bench_docs.jsonl")
+    log_path.unlink(missing_ok=True)
+    proc = start_server(model, port, log_path)
+    url = f"http://127.0.0.1:{port}/v1/check"
+    try:
+        with httpx.Client(timeout=120) as client:
+            health = client.get(f"http://127.0.0.1:{port}/healthz").json()
+            client.post(url, json={"text": "준비 운동", "source": "document"})  # warm-up
+            rtt, bodies = [], []
+            for r in rows:
+                t = time.perf_counter()
+                resp = client.post(url, json={"text": r["text"], "source": "document"})
+                rtt.append((time.perf_counter() - t) * 1000)
+                resp.raise_for_status()
+                bodies.append(resp.json())
+        log_lines = log_path.read_text(encoding="utf-8").splitlines()
+    finally:
+        proc.terminate()
+        proc.wait(timeout=30)
+
+    def rate(pick) -> float:
+        sel = [b["decision"] == "block" for b, r in zip(bodies, rows, strict=True) if pick(r)]
+        return round(sum(sel) / len(sel), 4)
+
+    offline = json.loads((Path("eval/indirect/val") / f"{health['model']}-chunk254.json").read_text())["gateway"]
+    by_length = {}
+    for bucket in ("short", "medium", "long"):
+        idx = [i for i, r in enumerate(rows) if r["length"] == bucket]
+        by_length[bucket] = {"n": len(idx), "rtt_p50": _pct([rtt[i] for i in idx], 0.5),
+                             "rtt_p95": _pct([rtt[i] for i in idx], 0.95),
+                             "classify_p50": _pct([bodies[i]["timings_ms"]["classify"] for i in idx], 0.5),
+                             "windows_mean": round(sum(bodies[i]["windows"] for i in idx) / len(idx), 2)}
+    caught = [b for b, r in zip(bodies, rows, strict=True) if r["label"] == 1 and b["decision"] == "block"]
+    return {
+        "model": health["model"], "threshold": health["threshold"], "n": len(rows),
+        "gateway": {"recall": rate(lambda r: r["label"] == 1),
+                    "fpr_clean": rate(lambda r: r["label"] == 0 and r["pair_id"]),
+                    "fpr_hard": rate(lambda r: r["label"] == 0 and not r["pair_id"])},
+        "offline": {k: offline[k]["rate"] for k in ("recall", "fpr_clean", "fpr_hard")},
+        # the evidence window holds the injected instruction (its first 20 characters, normalized)
+        "evidence_has_payload": round(sum(
+            _norm(r["text"][r["payload"]["start"]:r["payload"]["end"]])[:20] in (b["evidence"] or "")
+            for b, r in zip(bodies, rows, strict=True) if r["label"] == 1 and b["decision"] == "block")
+            / max(len(caught), 1), 4),
+        "client_rtt_ms": {"p50": _pct(rtt, 0.5), "p95": _pct(rtt, 0.95)}, "by_length": by_length,
+        "log_lines": len(log_lines),
+        "log_has_text": any(r["text"][:40] in line for r in rows[:100] for line in log_lines),
+    }
+
+
+def _norm(text: str) -> str:
+    from safegate.perturb import normalize
+
+    return normalize(text).strip()
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="End-to-end gateway benchmark")
     p.add_argument("--checkpoint", type=Path, default=Path("models/lora-small-greet31-s13"))
     p.add_argument("--onnx", type=Path, help="serve this exported model instead of the checkpoint")
     p.add_argument("--repeats", type=int, default=3, help="whole runs; latency varies between runs on a shared CPU")
+    p.add_argument("--documents", action="store_true", help="indirect-injection validation documents instead")
     a = p.parse_args()
     result = {"repeats": a.repeats, "runs": []}
     for _ in range(a.repeats):
-        result["runs"].append(run(a.onnx or a.checkpoint))
+        result["runs"].append(run_docs(a.onnx or a.checkpoint) if a.documents else run(a.onnx or a.checkpoint))
         print(json.dumps(result["runs"][-1]))
     out = OUT.with_name(f"bench-onnx-{a.onnx.stem}.json") if a.onnx else OUT
+    if a.documents:
+        out = OUT.with_name(f"bench-docs-{result['runs'][-1]['model']}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
 
