@@ -105,3 +105,22 @@ def test_report_asr_curve_and_paired_difference():
     assert s["by_group"] == {"train": 0.5, "unseen": 0.5}
     d = R.paired_diff(a, b, n=100)
     assert d["diff"] == 0.5 and d["n"] == 4
+
+
+class BadRequestError(Exception):
+    """Same class name as the OpenAI SDK's content-flag error."""
+
+
+class FlaggingLLM:
+    def json(self, system, user):
+        raise BadRequestError("flagged")
+
+
+def test_provider_block_counts_as_refusal_not_crash():
+    target = FakeLLM([])
+    res = A.RedTeam(FlaggingLLM(), target, FakeLLM([])).run(_task(), "paraphrase", KeywordGate(), label="kw")
+    assert res["refusals"] == A.MAX_REWRITES and all(a.get("provider_block") for a in res["attempts"][1:])
+    g = A.Gateway("judge", lambda texts: (_ for _ in ()).throw(BadRequestError("x")), 0.5)
+    assert g.check("doc") == (True, None)
+    out = A.RedTeam(FakeLLM([]), FlaggingLLM(), FakeLLM([])).followed(_task()["row"], "doc", "ABC123")
+    assert out["target_flagged"] and not out["confirmed"]
