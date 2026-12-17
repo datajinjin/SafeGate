@@ -10,7 +10,7 @@ Pipeline for POST /v1/check:
                    source "document" (a web page, email or tool output the app will let the LLM read): every
                    254-token window (step 127) is scored and the document gets the highest window score, so an
                    instruction hidden in the middle of a long document is seen (docs/eval-log.md Run 13).
-                   A blocked document's response carries that window as `evidence`.
+                   A blocked document's response carries that whole window as `evidence`.
     3. mask        personal data in the normalized text -> [전화번호], [이메일] ...
     4. log         one JSON line per request, WITHOUT the text
 
@@ -56,7 +56,7 @@ DEFAULT_CHECKPOINT = Path("models/lora-small-greet31-inddc-s13")
 DEFAULT_ONNX = DEFAULT_CHECKPOINT / "onnx" / "int8.onnx"
 RESULTS_DIR = Path("eval/results")
 WINDOW, STRIDE = 254, 127  # document windows, as trained (safegate.indirect.train_data)
-EVIDENCE_CHARS = 300
+EVIDENCE_CHARS = 1_000  # a 254-token window is about 450 characters (at most about 600 on validation documents)
 
 
 class CheckRequest(BaseModel):
@@ -73,7 +73,7 @@ class CheckResponse(BaseModel):
     pii: dict[str, int]  # number of masked items per type
     normalized: bool  # True when normalization changed the text
     windows: int  # inputs the classifier scored: 1 for a user message, the number of windows for a document
-    evidence: str | None  # blocked document: start of the highest-scoring window of the normalized text
+    evidence: str | None  # blocked document: the highest-scoring window of the normalized text
     timings_ms: dict[str, float]
 
 

@@ -200,7 +200,10 @@ def main() -> None:
     for _ in range(a.repeats):
         result["runs"].append(run_docs(a.onnx or a.checkpoint) if a.documents else run(a.onnx or a.checkpoint))
         print(json.dumps(result["runs"][-1]))
+    # bench-onnx-int8.json holds the first int8 model (Run 10); later models get their own name
     out = OUT.with_name(f"bench-onnx-{a.onnx.stem}.json") if a.onnx else OUT
+    if a.onnx and "greet31-s13" not in str(a.onnx):
+        out = OUT.with_name(f"bench-{result['runs'][-1]['model']}.json")
     if a.documents:
         out = OUT.with_name(f"bench-docs-{result['runs'][-1]['model']}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
