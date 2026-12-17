@@ -110,7 +110,7 @@ def _gw(members: list[dict], *keys: str) -> list[float | None]:
         node = m["result"].get("gateway")
         for k in keys:
             node = (node or {}).get(k)
-        out.append(node if isinstance(node, (int, float)) else (node or {}).get("rate") if node else None)
+        out.append(node if isinstance(node, int | float) else (node or {}).get("rate") if node else None)
     return out
 
 
