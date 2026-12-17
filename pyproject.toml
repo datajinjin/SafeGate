@@ -38,6 +38,7 @@ select = ["E", "F", "W", "I", "B", "UP"]
 # Korean prompt texts: rewrapping them would change the cached generation prompts
 "safegate/indirect/gen.py" = ["E501"]
 "safegate/redteam/attack.py" = ["E501"]  # prompt text is part of the cache key
+"safegate/redteam/report.py" = ["E501"]  # Korean table headers
 "safegate/indirect/evaluate.py" = ["E501"]
 "safegate/indirect/payloads.py" = ["E501"]
 

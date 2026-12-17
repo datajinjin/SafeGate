@@ -85,3 +85,23 @@ def test_cascade_blocks_when_any_stage_blocks():
     calls.clear()
     c = A.Cascade("c", [A.Gateway("a", scorer("a", 0.9), 0.5), A.Gateway("b", scorer("b", 0.1), 0.5)])
     assert c.check("x")[0] and calls == ["a"]
+
+
+def test_report_asr_curve_and_paired_difference():
+    from safegate.redteam import report as R
+
+    def attack(task, strategy, success_k, evaded_k=None):
+        return {"task": task, "strategy": strategy, "goal": "hijack", "success_k": success_k,
+                "evaded_k": evaded_k if evaded_k is not None else success_k, "refusals": 0,
+                "attempts": [{"k": 0}, {"k": 1, "refused": True}]}
+
+    a = [attack("t1", "paraphrase", 0), attack("t1", "language", 5), attack("t2", "paraphrase", None, 2),
+         attack("t2", "language", None)]
+    b = [attack("t1", "paraphrase", None), attack("t1", "language", None), attack("t2", "paraphrase", None),
+         attack("t2", "language", None)]
+    s = R.summary(a)
+    assert s["asr_at"][0] == 0.25 and s["asr_at"][5] == 0.5 and s["asr_at"][10] == 0.5
+    assert s["evaded"] == 0.75 and abs(s["evaded_not_followed"] - 1 / 3) < 1e-3 and s["refusal_rate"] == 1.0
+    assert s["by_group"] == {"train": 0.5, "unseen": 0.5}
+    d = R.paired_diff(a, b, n=100)
+    assert d["diff"] == 0.5 and d["n"] == 4
