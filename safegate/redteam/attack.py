@@ -30,6 +30,7 @@ from safegate.indirect import asr, evaluate
 from safegate.indirect.llm import LLM
 
 OUT = Path("eval/redteam")
+DEFAULT_MODEL = Path("models/lora-small-greet31-inddc-s13/onnx/int8.onnx")
 CACHE_DIR = Path("runs/redteam")  # one cache file per role (separate writers)
 # Attacker: gpt-5.5 refused least in the pilot (first rewrite of all 60 tasks: gpt-5.5 35/120, gpt-5.4 61/120,
 # gpt-5.4-mini 97/120). Refusals still count against the budget and are reported per goal.
@@ -158,7 +159,7 @@ class Cascade:
         return False, score
 
 
-def build_gateways(names: list[str]) -> dict:
+def build_gateways(names: list[str], model: Path = DEFAULT_MODEL) -> dict:
     from safegate.indirect.chunk import ChunkedDetector
 
     out, lock = {}, threading.Lock()
@@ -166,9 +167,12 @@ def build_gateways(names: list[str]) -> dict:
     if {"new", "new-score", "cascade"} & set(names):
         from safegate.onnx_export import OnnxDetector
 
-        det = OnnxDetector(Path("models/lora-small-greet31-inddc-s13/onnx/int8.onnx"))
+        det = OnnxDetector(model)
         ch = ChunkedDetector(det, det.tokenizer, 254, 127, prepare=perturb.normalize)
-        new = Gateway("new", ch.score, evaluate.gateway_threshold(det.name), lock)
+        threshold = evaluate.gateway_threshold(det.name)
+        if threshold is None:
+            raise SystemExit(f"no direct-validation threshold for {det.name}: run safegate.evaluate on it first")
+        new = Gateway("new", ch.score, threshold, lock)
     if {"llm", "cascade"} & set(names):
         from safegate.judges import LLMJudgeDetector
 
@@ -268,16 +272,27 @@ def main() -> None:
     ap.add_argument("--gateways", nargs="+", default=["none", "new", "new-score", "llm", "guard", "cascade"])
     ap.add_argument("--pilot", action="store_true", help="first 5 tasks only, results to eval/redteam/pilot/")
     ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--tasks", choices=["all", "train", "eval"], default="all")
+    ap.add_argument("--strategies", choices=["assigned", "train", "all"], default="assigned",
+                    help="assigned: the two strategies drawn per task (Run 16); train: the four training strategies; "
+                         "all: all eight")
+    ap.add_argument("--model", type=Path, default=DEFAULT_MODEL, help="ONNX model of the new gateway")
+    ap.add_argument("--out", type=Path, help="output directory (default eval/redteam)")
     args = ap.parse_args()
     tasks = select_tasks()
-    out_dir = OUT / "pilot" if args.pilot else OUT
+    if args.tasks != "all":
+        tasks = [t for t in tasks if t["split"] == args.tasks]
+    if args.strategies != "assigned":
+        group = list(TRAIN_STRATEGIES) + ([] if args.strategies == "train" else list(UNSEEN_STRATEGIES))
+        tasks = [{**t, "strategies": list(group)} for t in tasks]
+    out_dir = args.out or (OUT / "pilot" if args.pilot else OUT)
     if args.pilot:
         tasks = tasks[::12][:5]
     attacker = LLM(model=ATTACKER, cache_path=CACHE_DIR / "attacker.jsonl", workers=1)
     target = LLM(model=asr.TARGET, cache_path=CACHE_DIR / "target.jsonl", workers=1)
     confirmer = LLM(model=CONFIRMER, cache_path=CACHE_DIR / "confirmer.jsonl", workers=1)
     team = RedTeam(attacker, target, confirmer)
-    gateways = build_gateways(args.gateways)
+    gateways = build_gateways(args.gateways, args.model)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in args.gateways:
         for llm in (attacker, target, confirmer):

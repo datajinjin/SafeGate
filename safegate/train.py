@@ -54,6 +54,7 @@ class Config:
     # "" none, "nohard" clean + injected documents, "hard" also the hard negatives,
     # "decoy" hard negatives plus clean documents with a harmless mark-shaped sentence (train_data.decoy_rows)
     indirect: str = ""
+    redteam: bool = False  # also red-team attacks that got through (safegate.redteam.train_data), training only
     seed: int = 13
     threads: int = 4
 
@@ -62,7 +63,8 @@ class Config:
         size = self.model_name.rsplit("-", 1)[-1]
         aug = f"-greet{int(self.greeting_aug * 100)}" if self.greeting_aug else ""
         ind = {"": "", "nohard": "-indnh", "hard": "-ind", "decoy": "-inddc"}[self.indirect]
-        return f"{'lora' if self.lora else 'full'}-{size}{aug}{ind}-s{self.seed}"
+        rt = "-rt" if self.redteam else ""
+        return f"{'lora' if self.lora else 'full'}-{size}{aug}{ind}{rt}-s{self.seed}"
 
 
 def set_seed(seed: int) -> None:
@@ -168,6 +170,12 @@ def train(cfg: Config, out_dir: Path | None = None, train_rows: list[dict] | Non
         extra_val, _ = load_chunks("val", tokenizer, hard_negatives=hard, decoys=decoys)
         train_rows, val_rows = train_rows + extra_train, val_rows + extra_val
         log(f"indirect windows: {len(extra_train)} train ({dict(stats)}), {len(extra_val)} val")
+    if cfg.redteam:
+        from safegate.redteam.train_data import load_redteam
+
+        rt_rows, stats = load_redteam(tokenizer)
+        train_rows = train_rows + rt_rows
+        log(f"red-team windows: {len(rt_rows)} train ({dict(stats)})")
     pad_id = tokenizer.pad_token_id
     x_train = [encode(tokenizer, r["text"], cfg.max_len) for r in train_rows]
     y_train = [r["label"] for r in train_rows]
@@ -276,6 +284,7 @@ def main() -> None:
     p.add_argument("--max-len", type=int, default=Config.max_len)
     p.add_argument("--indirect", default="", choices=["", "nohard", "hard", "decoy"],
                    help="add indirect-injection document windows: without or with the hard negatives, or also decoys")
+    p.add_argument("--redteam", action="store_true", help="add red-team attacks that got through (training only)")
     p.add_argument("--greeting-aug", default="0",
                    help="share of greeting-less training attacks to prefix with a greeting (e.g. 0.5), or 'match': "
                         "the share that gives attacks the same greeting rate as benign texts")
@@ -288,7 +297,7 @@ def main() -> None:
         greeting_aug = float(a.greeting_aug)
     cfg = Config(model_name=a.model, lora=not a.full, seed=a.seed, lr=a.lr or (3e-5 if a.full else 5e-4),
                  epochs=a.epochs, batch_size=a.batch_size, max_len=a.max_len, greeting_aug=greeting_aug,
-                 indirect=a.indirect)
+                 indirect=a.indirect, redteam=a.redteam)
     summary = train(cfg)
     print(json.dumps({k: summary[k] for k in ("params", "best_epoch", "best_val_pr_auc", "train_seconds")}))
 
