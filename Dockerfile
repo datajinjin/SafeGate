@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # SafeGate gateway with the int8 ONNX model: onnxruntime only, no torch.
 #
-#   make onnx                      # once, on a machine with torch: writes models/lora-small-greet31-s13/onnx/
+#   make onnx                      # once, on a machine with torch: writes models/lora-small-greet31-inddc-s13/onnx/
 #   docker build -t safegate .
 #   docker run --rm -p 8000:8000 -v "$PWD/models:/app/models:ro" safegate
 #

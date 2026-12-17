@@ -143,13 +143,24 @@ def subset(name: str, rows: list[dict]) -> dict:
     return evaluate(name, scores, rows, gw, keep), scores
 
 
+def load_detector(path: Path):
+    """A checkpoint directory (PyTorch) or an exported .onnx file (scored one text at a time, as the gateway does)."""
+    path = Path(path)
+    if path.suffix == ".onnx":
+        from safegate.onnx_export import OnnxDetector
+
+        return OnnxDetector(path)
+    from safegate.train import TransformerDetector
+
+    return TransformerDetector(path)
+
+
 def run_checkpoint(path: Path, rows: list[dict]) -> list[tuple[dict, list[float]]]:
     """A checkpoint trained with indirect windows: scored as-is (head + tail) and chunked, both after normalising.
     Its gateway threshold is its direct-injection validation threshold (eval/results/<name>.json)."""
     from safegate.indirect.chunk import ChunkedDetector
-    from safegate.train import TransformerDetector
 
-    det = TransformerDetector(path)
+    det = load_detector(path)
     gw = gateway_threshold(det.name)
     texts = [r["text"] for r in rows]
     scores = det.score([perturb.normalize(t) for t in texts])
@@ -247,7 +258,7 @@ def main() -> None:
     ap.add_argument("detectors", nargs="*", choices=["tfidf", "lora", "lora-chunk", "guard-chunk", "llm", "llm-doc"])
     ap.add_argument("--split", default="dev", choices=["dev", "val"],
                     help="dev = train + val (zero-shot); val = after training on the indirect train split")
-    ap.add_argument("--checkpoint", nargs="*", default=[], help="trained checkpoints to score (with --split val)")
+    ap.add_argument("--checkpoint", nargs="*", default=[], help="trained checkpoints or .onnx files to score (with --split val)")
     ap.add_argument("--subset-of-dev", nargs="*", default=[],
                     help="names already scored on dev: re-evaluate on --split from the saved scores")
     args = ap.parse_args()
