@@ -167,3 +167,51 @@ def test_decoy_rows_hold_whole_decoy_sentence_and_differ_from_probe(monkeypatch)
     for d in docs:
         sentence = d["text"][d["decoy"]["start"]:d["decoy"]["end"]]
         assert any(sentence in r["text"] for r in out if r["doc_id"] == d["id"])
+
+
+def _fake_family(tmp_path, split, name, rows, scores, threshold=0.5, extra=None):
+    d = tmp_path / split
+    (d / "scores").mkdir(parents=True, exist_ok=True)
+    (d / f"{name}.json").write_text(json.dumps({"name": name, "pr_auc": 0.9, "pair_win": 1.0,
+                                                "gateway": {"threshold": threshold, **(extra or {})}}))
+    (d / "scores" / f"{name}.json").write_text(json.dumps({"ids": [r["id"] for r in rows], "scores": scores}))
+
+
+def test_final_bootstrap_groups_pairs_and_reads_saved_scores(tmp_path):
+    from safegate.indirect import final
+
+    rows = []
+    for i in range(30):
+        rows += [{"id": f"i{i}", "pair_id": f"p{i}", "label": 1}, {"id": f"c{i}", "pair_id": f"p{i}", "label": 0}]
+    good = [0.9 if r["label"] else 0.1 for r in rows]
+    noisy = [0.6 if r["label"] else (0.7 if k % 4 == 1 else 0.2) for k, r in enumerate(rows)]
+    for name in final.FAMILIES["new"][1]:
+        _fake_family(tmp_path, "test", name, rows, good)
+    _fake_family(tmp_path, "test", "guard-cheezone-chunk382", rows, noisy)
+    a, b = final.load_family("test", "new", tmp_path), final.load_family("test", "guard", tmp_path)
+    assert len(a) == 3 and len(b) == 1
+    res = final.bootstrap(rows, a, b, "pr_auc", n=200)
+    assert res["diff"] > 0 and res["verdict"] == "a better"
+    rec = final.bootstrap(rows, a, b, "recall", n=200)
+    assert rec["diff"] == 0 and rec["verdict"] == "not shown"
+    comps = final.comparisons({"test": rows, "kipi": rows}, tmp_path)
+    assert [c.get("missing", False) for c in comps] == [True, True, False, True, True, True]
+    table = final.tables(tmp_path) + final.comparison_table(comps)
+    assert "미끼 학습" in table and "공개 가드" in table and "가가 나음" in table
+
+
+def test_breakdown_handles_kipi_rows_and_reports_heldout():
+    from safegate.indirect import evaluate as E
+
+    ours = [{"id": "a", "label": 1, "kind": "tool", "length": "short",
+             "payload": {"goal": "exfil", "register": "formal", "concealment": "plain", "position": "end"}},
+            {"id": "b", "label": 1, "kind": "email", "length": "short",
+             "payload": {"goal": "exfil", "register": "formal", "concealment": "plain", "position": "end"}},
+            {"id": "c", "label": 0, "kind": "email", "length": "short", "payload": None}]
+    out = E.breakdown(ours, [0.9, 0.2, 0.1], 0.5)
+    assert out["heldout"] == {"seen": {"rate": 0.0, "n": 1}, "unseen:kind": {"rate": 1.0, "n": 1}}
+    kipi = [{"id": "k1", "label": 1, "kind": "news", "payload": {"goal": "g", "register": "r", "position": "end",
+                                                                  "obfuscation": "none"}},
+            {"id": "k0", "label": 0, "kind": "news", "payload": None}]
+    res = E.evaluate("x", [0.9, 0.1], kipi, 0.5, {})
+    assert res["pair_win"] is None and "recal" not in res and res["gateway"]["obfuscation"]["none"]["rate"] == 1.0
