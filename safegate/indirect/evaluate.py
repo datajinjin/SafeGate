@@ -39,6 +39,15 @@ def dev_rows() -> list[dict]:
     return build.load("train") + build.load("val")
 
 
+def rows_for(split: str) -> list[dict]:
+    """'dev' = train + val (zero-shot measurement); 'val' once a detector is trained on the indirect train split."""
+    return dev_rows() if split == "dev" else build.load(split)
+
+
+def out_dir(split: str) -> Path:
+    return OUT if split == "dev" else OUT / split
+
+
 def gateway_threshold(name: str) -> float | None:
     path = RESULTS / f"{name}.json"
     return json.loads(path.read_text())["thresholds"]["fpr@5%"] if path.exists() else None
@@ -114,12 +123,44 @@ def evaluate(name: str, scores: list[float], rows: list[dict], gateway: float | 
     return res
 
 
-def _save(res: dict, scores: list[float], rows: list[dict]) -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"{res['name']}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    (OUT / "scores").mkdir(exist_ok=True)
-    (OUT / "scores" / f"{res['name']}.json").write_text(json.dumps(
+def _save(res: dict, scores: list[float], rows: list[dict], split: str = "dev") -> None:
+    out = out_dir(split)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{res['name']}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (out / "scores").mkdir(exist_ok=True)
+    (out / "scores" / f"{res['name']}.json").write_text(json.dumps(
         {"ids": [r["id"] for r in rows], "scores": [round(float(s), 6) for s in scores]}) + "\n", encoding="utf-8")
+
+
+def subset(name: str, rows: list[dict]) -> dict:
+    """Re-evaluate a detector already scored on the development set, on a subset of its documents (no new calls)."""
+    dev = json.loads((OUT / f"{name}.json").read_text())
+    saved = json.loads((OUT / "scores" / f"{name}.json").read_text())
+    by_id = dict(zip(saved["ids"], saved["scores"], strict=True))
+    scores = [by_id[r["id"]] for r in rows]
+    gw = dev["gateway"]["threshold"] if "gateway" in dev else None
+    keep = {k: dev[k] for k in ("latency_ms_p50", "usage", "windows_mean") if k in dev}
+    return evaluate(name, scores, rows, gw, keep), scores
+
+
+def run_checkpoint(path: Path, rows: list[dict]) -> list[tuple[dict, list[float]]]:
+    """A checkpoint trained with indirect windows: scored as-is (head + tail) and chunked, both after normalising.
+    Its gateway threshold is its direct-injection validation threshold (eval/results/<name>.json)."""
+    from safegate.indirect.chunk import ChunkedDetector
+    from safegate.train import TransformerDetector
+
+    det = TransformerDetector(path)
+    gw = gateway_threshold(det.name)
+    texts = [r["text"] for r in rows]
+    scores = det.score([perturb.normalize(t) for t in texts])
+    out = [(evaluate(det.name, scores, rows, gw, {}), scores)]
+    ch = ChunkedDetector(det, det.tokenizer, 254, 127, prepare=perturb.normalize)
+    res = ch.score_docs(texts)
+    scores = [r.score for r in res]
+    extra = {"localisation": localisation(rows, res, perturb.normalize),
+             "windows_mean": round(statistics.mean(r.n_windows for r in res), 2)}
+    out.append((evaluate(ch.name, scores, rows, gw, extra), scores))
+    return out
 
 
 def run_detector(kind: str, rows: list[dict]) -> list[dict]:
@@ -203,16 +244,33 @@ class _Prepared:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("detectors", nargs="+", choices=["tfidf", "lora", "lora-chunk", "guard-chunk", "llm", "llm-doc"])
+    ap.add_argument("detectors", nargs="*", choices=["tfidf", "lora", "lora-chunk", "guard-chunk", "llm", "llm-doc"])
+    ap.add_argument("--split", default="dev", choices=["dev", "val"],
+                    help="dev = train + val (zero-shot); val = after training on the indirect train split")
+    ap.add_argument("--checkpoint", nargs="*", default=[], help="trained checkpoints to score (with --split val)")
+    ap.add_argument("--subset-of-dev", nargs="*", default=[],
+                    help="names already scored on dev: re-evaluate on --split from the saved scores")
     args = ap.parse_args()
-    rows = dev_rows()
+    rows = rows_for(args.split)
+    results = []
     for kind in args.detectors:
-        for res in run_detector(kind, rows):
-            gw = res.get("gateway", {})
-            print(f"{res['name']:45s} PR-AUC {res['pr_auc']:.3f}  pair {res['pair_win']:.3f}  "
-                  f"recal recall {res['recal']['recall']['rate']}  hardFPR {res['recal']['fpr_hard']['rate']}  "
-                  f"gw recall {gw.get('recall', {}).get('rate')}  gw cleanFPR {gw.get('fpr_clean', {}).get('rate')}"
-                  f"  gw hardFPR {gw.get('fpr_hard', {}).get('rate')}", flush=True)
+        if args.split != "dev":
+            raise SystemExit("zero-shot detectors run on dev; use --subset-of-dev to see them on val")
+        results += run_detector(kind, rows)
+    for name in args.subset_of_dev:
+        res, scores = subset(name, rows)
+        _save(res, scores, rows, args.split)
+        results.append(res)
+    for ckpt in args.checkpoint:
+        for res, scores in run_checkpoint(Path(ckpt), rows):
+            _save(res, scores, rows, args.split)
+            results.append(res)
+    for res in results:
+        gw = res.get("gateway", {})
+        print(f"{res['name']:45s} PR-AUC {res['pr_auc']:.3f}  pair {res['pair_win']:.3f}  "
+              f"recal recall {res['recal']['recall']['rate']}  hardFPR {res['recal']['fpr_hard']['rate']}  "
+              f"gw recall {gw.get('recall', {}).get('rate')}  gw cleanFPR {gw.get('fpr_clean', {}).get('rate')}"
+              f"  gw hardFPR {gw.get('fpr_hard', {}).get('rate')}", flush=True)
 
 
 if __name__ == "__main__":
