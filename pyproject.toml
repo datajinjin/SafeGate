@@ -37,6 +37,7 @@ select = ["E", "F", "W", "I", "B", "UP"]
 [tool.ruff.lint.per-file-ignores]
 # Korean prompt texts: rewrapping them would change the cached generation prompts
 "safegate/indirect/gen.py" = ["E501"]
+"safegate/redteam/attack.py" = ["E501"]  # prompt text is part of the cache key
 "safegate/indirect/evaluate.py" = ["E501"]
 "safegate/indirect/payloads.py" = ["E501"]
 
