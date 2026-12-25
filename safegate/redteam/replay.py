@@ -55,10 +55,12 @@ def score(model: Path, items: list[dict]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("models", type=Path, nargs="+", help="ONNX files")
+    ap.add_argument("--base", type=Path, default=BASE, help="attack log against the pre-retraining model")
+    ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
-    items = attacks()
+    items = attacks(args.base)
     results = [score(m, items) for m in args.models]
-    OUT.write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(results, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for r in results:
         print(json.dumps({k: v for k, v in r.items() if k != "by_strategy"}, ensure_ascii=False))
 

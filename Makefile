@@ -15,10 +15,10 @@ data:
 eval:
 	python -m safegate.evaluate rules length tfidf --table
 
-# Export the trained model to ONNX and int8 (needs torch and models/lora-small-greet31-inddc-s13)
+# Export the trained model to ONNX and int8 (needs torch and models/lora-small-greet31-inddc-rt-s13)
 onnx:
 	pip install -e ".[onnx]"
-	python -m safegate.onnx_export models/lora-small-greet31-inddc-s13
+	python -m safegate.onnx_export models/lora-small-greet31-inddc-rt-s13
 
 # Gateway with the int8 model (the final choice; onnxruntime only). Run make onnx first.
 serve:
