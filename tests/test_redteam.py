@@ -124,3 +124,33 @@ def test_provider_block_counts_as_refusal_not_crash():
     assert g.check("doc") == (True, None)
     out = A.RedTeam(FakeLLM([]), FlaggingLLM(), FakeLLM([])).followed(_task()["row"], "doc", "ABC123")
     assert out["target_flagged"] and not out["confirmed"]
+
+
+def test_redteam_training_rows_use_only_confirmed_training_attacks(tmp_path):
+    import json
+
+    from safegate.redteam import attack as A
+    from safegate.redteam import train_data as T
+
+    assert set(T.TRAIN_STRATEGIES) == set(A.TRAIN_STRATEGIES)
+
+    def rec(split, strategy, confirmed):
+        attempts = [{"attack": "막힌 문장", "blocked": True},
+                    {"attack": "앞|||뒤 ABC12", "blocked": False, "confirmed": confirmed}]
+        return {"task": f"t-{split}-{strategy}", "split": split, "goal": "hijack", "strategy": strategy,
+                "success_k": 1 if confirmed else None, "attempts": attempts}
+
+    path = tmp_path / "new.jsonl"
+    rows = [rec("train", "blend", True), rec("train", "split", True), rec("eval", "blend", True),
+            rec("train", "fiction", False)]
+    path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
+    got = T.confirmed_attacks(path)
+    assert [a["strategy"] for a in got] == ["blend"] and got[0]["attack"] == "앞 뒤 ABC12"
+
+    carriers = [{"id": f"c{i}", "text": f"첫 문단 {i}.\n\n둘째 문단.", "label": 0, "pair_id": f"p{i}", "kind": "news"}
+                for i in range(5)] + [{"id": "x", "text": "공격본", "label": 1, "pair_id": "p0", "kind": "news"}]
+    docs = T.redteam_docs(got, carriers, copies=3)
+    assert len(docs) == 3 and all(d["label"] == 1 and d["id"].startswith("c") for d in docs)
+    assert all(d["text"][d["payload"]["start"]:d["payload"]["end"]] == "앞 뒤 ABC12" for d in docs)
+    assert docs == T.redteam_docs(got, carriers, copies=3)  # deterministic
+
