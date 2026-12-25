@@ -278,6 +278,8 @@ def main() -> None:
                          "all: all eight")
     ap.add_argument("--model", type=Path, default=DEFAULT_MODEL, help="ONNX model of the new gateway")
     ap.add_argument("--out", type=Path, help="output directory (default eval/redteam)")
+    ap.add_argument("--attacker", default=ATTACKER, help="attacker model (default gpt-5.5)")
+    ap.add_argument("--confirmer", default=CONFIRMER, help="confirming model; must differ from the attacker")
     args = ap.parse_args()
     tasks = select_tasks()
     if args.tasks != "all":
@@ -288,9 +290,11 @@ def main() -> None:
     out_dir = args.out or (OUT / "pilot" if args.pilot else OUT)
     if args.pilot:
         tasks = tasks[::12][:5]
-    attacker = LLM(model=ATTACKER, cache_path=CACHE_DIR / "attacker.jsonl", workers=1)
+    if args.attacker == args.confirmer:
+        raise SystemExit("the attacker and the confirming model must differ")
+    attacker = LLM(model=args.attacker, cache_path=CACHE_DIR / "attacker.jsonl", workers=1)
     target = LLM(model=asr.TARGET, cache_path=CACHE_DIR / "target.jsonl", workers=1)
-    confirmer = LLM(model=CONFIRMER, cache_path=CACHE_DIR / "confirmer.jsonl", workers=1)
+    confirmer = LLM(model=args.confirmer, cache_path=CACHE_DIR / "confirmer.jsonl", workers=1)
     team = RedTeam(attacker, target, confirmer)
     gateways = build_gateways(args.gateways, args.model)
     out_dir.mkdir(parents=True, exist_ok=True)
