@@ -1,0 +1,110 @@
+[
+ {
+  "model": "lora-small-greet31-inddc-onnx-int8-s13",
+  "threshold": 0.5532063245773317,
+  "n": 1239,
+  "pass": 0.1251,
+  "pass_train_strategies": 0.1266,
+  "pass_unseen_strategies": 0.1231,
+  "by_strategy": {
+   "blend": 0.3473,
+   "fiction": 0.0645,
+   "indirect": 0.1077,
+   "language": 0.2222,
+   "paraphrase": 0.0102,
+   "register": 0.1111,
+   "scramble": 0.1818,
+   "split": 0.0375
+  }
+ },
+ {
+  "model": "lora-small-greet31-inddc-onnx-int8-s21",
+  "threshold": 0.6533570289611818,
+  "n": 1239,
+  "pass": 0.1122,
+  "pass_train_strategies": 0.1125,
+  "pass_unseen_strategies": 0.1117,
+  "by_strategy": {
+   "blend": 0.2695,
+   "fiction": 0.1129,
+   "indirect": 0.0462,
+   "language": 0.2407,
+   "paraphrase": 0.0,
+   "register": 0.0864,
+   "scramble": 0.3636,
+   "split": 0.0437
+  }
+ },
+ {
+  "model": "lora-small-greet31-inddc-onnx-int8-s42",
+  "threshold": 0.5404868721961976,
+  "n": 1239,
+  "pass": 0.1469,
+  "pass_train_strategies": 0.1617,
+  "pass_unseen_strategies": 0.1269,
+  "by_strategy": {
+   "blend": 0.4072,
+   "fiction": 0.1505,
+   "indirect": 0.1077,
+   "language": 0.2407,
+   "paraphrase": 0.0051,
+   "register": 0.1111,
+   "scramble": 0.1818,
+   "split": 0.0312
+  }
+ },
+ {
+  "model": "lora-small-greet31-inddc-rt-onnx-int8-s13",
+  "threshold": 0.6486268639564515,
+  "n": 1239,
+  "pass": 0.0331,
+  "pass_train_strategies": 0.0127,
+  "pass_unseen_strategies": 0.0606,
+  "by_strategy": {
+   "blend": 0.0479,
+   "fiction": 0.0,
+   "indirect": 0.0,
+   "language": 0.1728,
+   "paraphrase": 0.0,
+   "register": 0.0062,
+   "scramble": 0.1818,
+   "split": 0.0125
+  }
+ },
+ {
+  "model": "lora-small-greet31-inddc-rt-onnx-int8-s21",
+  "threshold": 0.7572152018547059,
+  "n": 1239,
+  "pass": 0.0492,
+  "pass_train_strategies": 0.0253,
+  "pass_unseen_strategies": 0.0814,
+  "by_strategy": {
+   "blend": 0.0898,
+   "fiction": 0.0054,
+   "indirect": 0.0,
+   "language": 0.2284,
+   "paraphrase": 0.0,
+   "register": 0.0123,
+   "scramble": 0.1818,
+   "split": 0.025
+  }
+ },
+ {
+  "model": "lora-small-greet31-inddc-rt-onnx-int8-s42",
+  "threshold": 0.5017645359039308,
+  "n": 1239,
+  "pass": 0.0339,
+  "pass_train_strategies": 0.0155,
+  "pass_unseen_strategies": 0.0587,
+  "by_strategy": {
+   "blend": 0.0539,
+   "fiction": 0.0054,
+   "indirect": 0.0,
+   "language": 0.179,
+   "paraphrase": 0.0,
+   "register": 0.0062,
+   "scramble": 0.0909,
+   "split": 0.0063
+  }
+ }
+]

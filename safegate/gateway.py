@@ -25,11 +25,12 @@ candidates). Request ids let an operator match a log line to an app-side record 
 
 Settings (environment variables):
     SAFEGATE_ONNX         exported model file (onnxruntime, no torch needed)
-                          default models/lora-small-greet31-inddc-s13/onnx/int8.onnx: the final model of Run 11 also
-                          trained on indirect-injection document windows with decoys (Run 13, 14). Set it to an empty
-                          string to use the PyTorch checkpoint.
+                          default models/lora-small-greet31-inddc-rt-s13/onnx/int8.onnx: the final model of Run 11 also
+                          trained on indirect-injection document windows with decoys (Run 13, 14) and on red-team
+                          attacks that got through (Run 17, chosen by the rule fixed before Run 18). Set it to an
+                          empty string to use the PyTorch checkpoint.
     SAFEGATE_CHECKPOINT   trained model directory, used when SAFEGATE_ONNX is empty
-                          default models/lora-small-greet31-inddc-s13
+                          default models/lora-small-greet31-inddc-rt-s13
     SAFEGATE_THRESHOLD    fpr@1% | fpr@5% | best_f1 | default, read from eval/results/<model>.json; or a number
     SAFEGATE_LOG          JSONL log path                   default runs/gateway.jsonl
 """
@@ -52,7 +53,7 @@ from safegate.indirect.chunk import ChunkedDetector
 from safegate.perturb import normalize
 
 MAX_CHARS = 20_000
-DEFAULT_CHECKPOINT = Path("models/lora-small-greet31-inddc-s13")
+DEFAULT_CHECKPOINT = Path("models/lora-small-greet31-inddc-rt-s13")
 DEFAULT_ONNX = DEFAULT_CHECKPOINT / "onnx" / "int8.onnx"
 RESULTS_DIR = Path("eval/results")
 WINDOW, STRIDE = 254, 127  # document windows, as trained (safegate.indirect.train_data)

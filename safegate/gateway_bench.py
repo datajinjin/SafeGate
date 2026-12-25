@@ -11,7 +11,7 @@
 Repeated 3 times (whole runs); writes eval/gateway/bench.json.
 Uses the validation split; the sealed test split is not touched.
 
-    python -m safegate.gateway_bench --documents --onnx models/lora-small-greet31-inddc-s13/onnx/int8.onnx
+    python -m safegate.gateway_bench --documents --onnx models/lora-small-greet31-inddc-rt-s13/onnx/int8.onnx
 
 --documents sends the indirect-injection validation documents (304) with source "document" instead, compares the
 gateway's decisions with the offline evaluation (eval/indirect/val/<model>-chunk254.json) and reports latency by
